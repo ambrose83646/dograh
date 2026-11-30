@@ -41,6 +41,8 @@ EXPECTED_TOOLS = {
     "get_account_status",
     "start_caller_id_verification",
     "update_settings",
+    "end_call",
+    "get_billing_link",
 }
 TWILIO_API = "https://api.twilio.com/2010-04-01"
 # A number in the reserved fictional range: never assigned to a subscriber.
@@ -68,6 +70,27 @@ HOLD_SCRIPT = (
     + '<Pause length="6"/><Say>Your call is important to us. Someone '
     "will be with you in less than two minutes. Please stay on the "
     "line.</Say>" * 12
+)
+# A person who reads a list slowly: about 80 seconds, none of it on hold.
+# Time on hold does not use the minutes, so the tests of the minutes use this.
+LIST_SCRIPT = (
+    '<Say>Hello, Bright Bikes. Sam speaking.</Say><Pause length="7"/>'
+    "<Say>Sure. I will read the hours of each day. Please listen.</Say>"
+    + "".join(
+        f'<Pause length="3"/><Say>On {day} we are open from {hours}.</Say>'
+        for day, hours in [
+            ("Monday", "eight to six"), ("Tuesday", "eight to six"),
+            ("Wednesday", "nine to seven"), ("Thursday", "eight to six"),
+            ("Friday", "eight to eight"), ("Saturday", "nine to five"),
+            ("Sunday", "ten to four"),
+        ]
+    )
+    + '<Pause length="3"/><Say>Those are all the hours. Do you want me to '
+    'read them again?</Say><Pause length="30"/>'
+)  # fmt: skip
+LIST_TASK = (
+    "Call Bright Bikes and ask for the opening hours of each day of the week. "
+    "Listen until you have all seven days. Do not interrupt the list."
 )
 HOLD_TASK = (
     "Call Bright Bikes and ask if the shop is open on Saturday. If you are put "
@@ -1146,14 +1169,18 @@ async def run(args, report: Report) -> None:
             screened_turns = transcript_turns(screened.get("transcript", ""))
             sc_said = " ".join(t for r, t in screened_turns if r == "assistant").lower()
             sc_heard = " ".join(t for r, t in screened_turns if r == "user").lower()
+            to_screener = next(
+                (t.lower() for r, t in screened_turns if r == "assistant"), ""
+            )
             report.check(
                 "When a call screener answers, the agent gives the name and reason, waits, and then does the task with the person",
                 screened.get("call_screener_detected") is True
                 and screened.get("answered_by") == "person"
                 and "dana reyes" in sc_said
                 and "bike" in sc_said
-                and "sam" in sc_said
-                and sc_said.index("dana reyes") < sc_said.index("sam")
+                and "dana reyes" in to_screener
+                and "bike" in to_screener
+                and "sale" in sc_said
                 and has_price(sc_heard)
                 and has_price(sc_said),
                 f"answered_by {screened.get('answered_by')}, screener "
@@ -1624,11 +1651,11 @@ async def run(args, report: Report) -> None:
             )
 
             # 3. 40 seconds remain and one more pack can come: a call of about
-            #    100 seconds is not cut. The payment does not arrive.
+            #    80 seconds, with no hold, is not cut. The payment does not arrive.
             await set_remaining(40)
-            await phone.answer_with_script(HOLD_SCRIPT)
+            await phone.answer_with_script(LIST_SCRIPT)
             uncut_call = await clinic_ai.call(
-                "place_call", phone_number=phone.number, task=HOLD_TASK,
+                "place_call", phone_number=phone.number, task=LIST_TASK,
                 on_behalf_of="Sam Carter", call_reason="to ask about opening hours",
             )  # fmt: skip
             uncut = await wait_for_call(clinic_ai, uncut_call["call_id"], 200)
@@ -1657,8 +1684,8 @@ async def run(args, report: Report) -> None:
                 "limit of packs no more are requested and the refusal names "
                 "the limit",
                 uncut_call["max_minutes_this_call"] > 5
-                and (uncut.get("duration_seconds") or 0) >= 70
-                and uncut.get("answered_by") == "hold_line"
+                and (uncut.get("billed_seconds", uncut.get("duration_seconds")) or 0) >= 60
+                and "sunday" in uncut.get("transcript", "").lower()
                 and "payment" in (unpaid_refusal or "")
                 and limit_state["packs_added"] == 2
                 and limit_state["pack_request"] is None
@@ -1666,8 +1693,9 @@ async def run(args, report: Report) -> None:
                 and "limit of 2 automatic minute packs" in (limit_refusal or "")
                 and "https://" in (limit_refusal or "")
                 and hooks.ok(expected_ids=[first.get("id"), second.get("id")]),
-                f"40 s were left and the hold line call ran "
-                f"{uncut.get('duration_seconds')} s ({uncut.get('answered_by')}); "
+                f"40 s were left and the call ran "
+                f"{uncut.get('duration_seconds')} s, {uncut.get('billed_seconds', 'all')} s "
+                f"counted, to the last day of the list; "
                 f"refusal with no payment: {unpaid_refusal!r}; at the limit: "
                 f"{limit_refusal!r}; {hooks.describe()}",
             )  # fmt: skip

@@ -166,7 +166,12 @@ async def run(args, report: Report) -> None:
     shop = TestPhone(args.shop_phone, args.twilio_account_sid, args.twilio_auth_token)
     me = {"phone_number": phone.number}
     made: list[int] = []
-    database = await asyncpg.connect(args.database_url.replace("+asyncpg", ""))
+    # Without a database (a live service), the usage comes from the call record.
+    database = (
+        await asyncpg.connect(args.database_url.replace("+asyncpg", ""))
+        if args.database_url
+        else None
+    )
 
     async with (
         httpx.AsyncClient(timeout=30, follow_redirects=False) as http,
@@ -243,13 +248,23 @@ async def run(args, report: Report) -> None:
                         break
                     if record["status"] in LIVE:
                         ended = time.time()
-                usage = json.loads(
-                    await database.fetchval(
-                        "SELECT usage_info::text FROM workflow_runs WHERE id = $1",
-                        placed["call_id"],
+                if database is None:
+                    usage = {
+                        "call_duration_seconds": record["duration_seconds"],
+                        "billable_seconds": record.get(
+                            "billed_seconds", record["duration_seconds"]
+                        ),
+                        "hold_seconds_excluded": record.get("hold_seconds_not_billed"),
+                        "hold_periods": record.get("hold_periods"),
+                    }
+                else:
+                    usage = json.loads(
+                        await database.fetchval(
+                            "SELECT usage_info::text FROM workflow_runs WHERE id = $1",
+                            placed["call_id"],
+                        )
+                        or "{}"
                     )
-                    or "{}"
-                )
                 record["usage_record"] = {
                     key: usage.get(key)
                     for key in (
@@ -498,7 +513,8 @@ async def run(args, report: Report) -> None:
             for organization_id in made:
                 closed = await op("POST", f"accounts/{organization_id}/close")
                 print(f"closed account {organization_id}: HTTP {closed.status_code}")
-            await database.close()
+            if database is not None:
+                await database.close()
 
 
 def main() -> int:
@@ -506,7 +522,7 @@ def main() -> int:
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--operator-url", required=True)
     parser.add_argument("--operator-token", required=True)
-    parser.add_argument("--database-url", required=True)
+    parser.add_argument("--database-url", default="")
     parser.add_argument("--test-phone", required=True)
     parser.add_argument("--shop-phone", required=True)
     parser.add_argument(
