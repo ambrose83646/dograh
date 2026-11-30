@@ -8,6 +8,8 @@ that listen to the audio.
 import re
 from typing import Any, Dict
 
+from api.services.platform.hold import ON_HOLD_REASON
+
 KEYPAD_FUNCTION_NAME = "press_keys"
 KEYPAD_CONTEXT_KEY = "keys_pressed"
 LISTEN_FUNCTION_NAME = "keep_listening"
@@ -84,6 +86,21 @@ def get_listen_tool() -> Dict[str, Any]:
             "menu has not yet given the option you need. Never use it when a "
             "person waits for your answer."
         ),
-        "properties": {},
-        "required": [],
+        "properties": {
+            "reason": {
+                "type": "string",
+                "enum": [ON_HOLD_REASON, "menu"],
+                "description": (
+                    f"'{ON_HOLD_REASON}': you are in a queue or on hold. "
+                    "The last words told you to hold, to stay on the line, "
+                    "or to wait for the next free agent, or a person asked "
+                    "you to hold. Also when such a message plays again "
+                    "during the wait. 'menu': all other cases: an automated "
+                    "menu speaks, confirms your keys, says 'one moment' "
+                    "while it connects or transfers you, or has not yet "
+                    "given the option you need. If you are not sure, 'menu'."
+                ),
+            }
+        },
+        "required": ["reason"],
     }

@@ -90,7 +90,7 @@ No parameters. Fields of the result:
 | `phone_number` | The number for inbound calls, or empty |
 | `phone_number_status` | `ready`, or text that says that the operator adds a number on request |
 | `plan`, `plan_period_end` | The monthly plan. Empty during the free minutes. |
-| `minutes_total`, `minutes_used`, `minutes_remaining` | Call minutes |
+| `minutes_total`, `minutes_used`, `minutes_remaining` | Call minutes. Time on hold does not use minutes. |
 | `minutes_note` | Text for the user when less than 20% of the minutes remain |
 | `automatic_packs` | `limit` and `added_this_period` |
 | `calls_in_last_24_hours`, `daily_call_limit` | The limit is 20 |
@@ -171,6 +171,9 @@ Reads one call, during the call or after it.
 | `status` | `ringing`, `in_progress`, `completed`, `failed` |
 | `direction` | `outbound` or `inbound` |
 | `started_at`, `duration_seconds` | During a call, the duration is the time so far |
+| `billed_seconds` | Only after a hold: the part of `duration_seconds` that uses the account's minutes |
+| `hold_seconds_not_billed` | Only after a hold: the time on hold. `billed_seconds` plus this is `duration_seconds`. |
+| `hold_periods` | Only after a hold: each period as `from_second` (from the start of the call) and `seconds`. A period starts when the other side tells the agent to hold. It ends when the other side speaks to the agent again. A wait of less than 30 seconds, silence in a conversation, and a phone menu are not a hold. |
 | `to`, `from`, `task` | |
 | `disposition`, `error` | How the call ended |
 | `answered_by` | `person`, `voicemail`, `call_screener`, `phone_menu`, `hold_line`, `unknown` |

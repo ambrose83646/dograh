@@ -28,6 +28,7 @@ from api.services.pipecat.termination_funnel_processor import (
     is_terminal_error,
 )
 from api.services.pipecat.tracing_config import get_trace_url
+from api.services.platform.hold import usage_fields
 from api.services.pipecat.transcript_log_coordinator import TranscriptLogCoordinator
 from api.services.posthog_tenant import capture_tenant_event
 from api.services.workflow.initial_context import merge_external_initial_context
@@ -535,6 +536,14 @@ def register_event_handlers(
             logger.warning(f"Failed to close Smart-Turn analyzer gracefully: {exc}")
 
         usage_info = pipeline_metrics_aggregator.get_all_usage_metrics_serialized()
+        engine.hold_tracker.close()
+        usage_info.update(
+            usage_fields(
+                usage_info.get("call_duration_seconds") or 0,
+                engine.hold_tracker,
+                engine.call_monitor._start_time,
+            )
+        )
 
         logger.debug(
             "Usage metrics: {}, gathered context keys: {}",

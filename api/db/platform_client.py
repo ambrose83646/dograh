@@ -218,7 +218,11 @@ class PlatformClient(BaseDBClient):
         since: datetime | None = None,
         until: datetime | None = None,
     ) -> float:
-        """Recorded call seconds of the organization's runs, all or in a period."""
+        """Seconds of the organization's runs that use its minutes.
+
+        A run with hold periods has ``billable_seconds``: its length without
+        them. A run from before that record counts with its full length.
+        """
         conditions = [WorkflowModel.organization_id == organization_id]
         if since is not None:
             conditions.append(WorkflowRunModel.created_at >= since)
@@ -229,11 +233,19 @@ class PlatformClient(BaseDBClient):
                 select(
                     func.coalesce(
                         func.sum(
-                            cast(
-                                WorkflowRunModel.usage_info.op("->>")(
-                                    "call_duration_seconds"
+                            func.coalesce(
+                                cast(
+                                    WorkflowRunModel.usage_info.op("->>")(
+                                        "billable_seconds"
+                                    ),
+                                    Float,
                                 ),
-                                Float,
+                                cast(
+                                    WorkflowRunModel.usage_info.op("->>")(
+                                        "call_duration_seconds"
+                                    ),
+                                    Float,
+                                ),
                             )
                         ),
                         0.0,

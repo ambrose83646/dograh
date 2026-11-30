@@ -172,6 +172,21 @@ async def _handle_answer(engine: "PipecatEngine", supervisor) -> AnswerAction | 
                     interrupted = await engine.greeting.wait_for_turn()
                 interrupted = interrupted or engine.greeting.has_completed_turn
                 supervisor.release()
+                if (
+                    verdict.reason == "screening_timeout"
+                    and supervisor.wait_message_text
+                    and engine._keypad_enabled
+                ):
+                    # The wait deleted these words from the context. Without
+                    # them the agent cannot know that it is on hold.
+                    engine.context.add_message(
+                        {
+                            "role": "user",
+                            "content": "[A recording said this when the call "
+                            "was answered. No person has spoken since then.] "
+                            + supervisor.wait_message_text,
+                        }
+                    )
                 engine.call_monitor.activate(waiting_for_user=True)
                 # A pickup after screening is a new human turn. If an opening
                 # already ran, answer that turn instead of waiting for another.

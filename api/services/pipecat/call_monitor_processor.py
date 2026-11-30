@@ -104,6 +104,19 @@ class CallMonitorProcessor(FrameProcessor):
         self.max_call_duration_seconds = max_call_duration_seconds
         self._max_duration_end_task_callback = max_duration_end_task_callback
         self._end_task_frame_pushed = False
+        # The account's minutes for this call, when they are fewer than the
+        # longest call. Seconds that ``unbilled_seconds`` gives do not count
+        # against them. They always count against the longest call.
+        self.billable_limit_seconds: float | None = None
+        self.unbilled_seconds: Callable[[], float] = lambda: 0.0
+        # Turns of the other side and speech of the agent, for the hold record.
+        self.on_user_turn_started: Callable[[], None] | None = None
+        self.on_user_turn_words: Callable[[], None] | None = None
+        self.on_bot_started_speaking: Callable[[], None] | None = None
+        self.on_bot_stopped_speaking: Callable[[], None] | None = None
+        # True while the call is on a confirmed hold: quiet is expected, so
+        # there is no reminder and the call does not end for quiet.
+        self.idle_paused: Callable[[], bool] = lambda: False
 
     def bind_user(self, aggregator, *, idle_timeout: float) -> None:
         """Observe accepted turns; Pipecat's own idle timer must be disabled."""
@@ -135,6 +148,8 @@ class CallMonitorProcessor(FrameProcessor):
             self._user_spoke_after_greeting = True
         if not self._user_turn_active:
             self._response_during_user_turn = False
+            if self.on_user_turn_started is not None:
+                self.on_user_turn_started()
         self._user_turn_active = True
         self._waiting_for_user = False
         self._retry_count = 0
@@ -154,6 +169,8 @@ class CallMonitorProcessor(FrameProcessor):
             # past its playback (or interrupted it).
             if self._greeting_finished():
                 self._user_spoke_after_greeting = True
+            if self.on_user_turn_words is not None:
+                self.on_user_turn_words()
             self._confirm_user_response()
         self._arm_idle()
 
@@ -248,6 +265,9 @@ class CallMonitorProcessor(FrameProcessor):
         self._cancel_deadline()
         if not self._idle_eligible():
             return
+        if self.idle_paused():
+            self._arm_idle()
+            return
         self._waiting_for_user = False
         self._retry_count += 1
         self._total_idle_events += 1
@@ -289,12 +309,16 @@ class CallMonitorProcessor(FrameProcessor):
         elif isinstance(frame, UserStoppedSpeakingFrame):
             self._user_stopped()
         elif isinstance(frame, (BotStartedSpeakingFrame, BotSpeakingFrame)):
+            if not self._bot_speaking and self.on_bot_started_speaking is not None:
+                self.on_bot_started_speaking()
             self._bot_speaking = True
             if self._deadline_kind == "idle":
                 self._cancel_deadline()
             # These precede the transport write. Delivered audio, observed at
             # output, renews the response deadline; a start alone cannot.
         elif isinstance(frame, BotStoppedSpeakingFrame):
+            if self._bot_speaking and self.on_bot_stopped_speaking is not None:
+                self.on_bot_stopped_speaking()
             self._bot_speaking = False
             self._waiting_for_user = True
             # A transport pause is not completion of pending generation/tools.
@@ -304,7 +328,12 @@ class CallMonitorProcessor(FrameProcessor):
     async def _check_call_duration(self):
         if self._start_time is None or self._end_task_frame_pushed:
             return
-        if time.monotonic() - self._start_time <= self.max_call_duration_seconds:
+        elapsed = time.monotonic() - self._start_time
+        within_minutes = (
+            self.billable_limit_seconds is None
+            or elapsed - self.unbilled_seconds() <= self.billable_limit_seconds
+        )
+        if elapsed <= self.max_call_duration_seconds and within_minutes:
             return
         if self._max_duration_end_task_callback:
             await self._max_duration_end_task_callback()

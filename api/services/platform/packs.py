@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import json
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -238,10 +239,22 @@ async def _request_pack_if_low(
     return True
 
 
-async def watch_call(organization_id: int, workflow_run_id: int, delay: int) -> None:
-    """During a call, ask for a pack at the moment the minutes become low."""
+async def watch_call(
+    organization_id: int,
+    workflow_run_id: int,
+    delay: int,
+    unbilled_seconds: Callable[[], float] = lambda: 0.0,
+) -> None:
+    """During a call, ask for a pack at the moment the minutes become low.
+
+    ``delay`` is in seconds that use the minutes. A hold period does not use
+    them, so the moment moves by the hold time.
+    """
     try:
-        await asyncio.sleep(delay)
+        waited = 0.0
+        while (target := delay + unbilled_seconds()) > waited:
+            await asyncio.sleep(target - waited)
+            waited = target
         run = await db_client.get_workflow_run_by_id(workflow_run_id)
         running = run is not None and run.state == WorkflowRunState.RUNNING.value
         await request_pack_if_low(

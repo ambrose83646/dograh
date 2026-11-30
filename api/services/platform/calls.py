@@ -502,6 +502,11 @@ def _summarize(run, account: dict[str, Any]) -> dict[str, Any]:
         "disposition": gathered.get("mapped_call_disposition")
         or gathered.get("call_disposition"),
     }
+    if usage.get("hold_seconds_excluded"):
+        # The call was on hold. That time does not use the account's minutes.
+        summary["billed_seconds"] = round(float(usage.get("billable_seconds") or 0))
+        summary["hold_seconds_not_billed"] = usage["hold_seconds_excluded"]
+        summary["hold_periods"] = usage.get("hold_periods") or []
     live = None if run.is_completed else live_calls.progress(run.id)
     if live is not None:
         # The call is connected. Its record is written when it ends.

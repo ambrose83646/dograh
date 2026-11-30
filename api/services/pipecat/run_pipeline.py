@@ -741,6 +741,8 @@ async def _run_pipeline_impl(
     # Platform mode: the start-of-call check only refuses an account with no
     # minutes left. A call must also stop when the minutes run out during it.
     bring_user_call_seconds = None
+    billable_limit_seconds = None
+    unbilled_seconds = [lambda: 0.0]
     if get_platform_settings().enabled:
         from api.services.platform.allowance import get_allowance_status
 
@@ -773,14 +775,15 @@ async def _run_pipeline_impl(
                         0,
                         allowance.remaining_seconds - packs.REQUEST_BELOW_SECONDS + 1,
                     ),
+                    unbilled_seconds=lambda: unbilled_seconds[0](),
                 )
             )
             _background_tasks.add(pack_watch)
             pack_watch.add_done_callback(_background_tasks.discard)
         else:
-            max_call_duration_seconds = max(
-                1, min(max_call_duration_seconds, allowance.remaining_seconds)
-            )
+            # Hold periods do not use the minutes, so this limit is apart from
+            # the longest call, which hold periods do not make longer.
+            billable_limit_seconds = max(1, allowance.remaining_seconds)
 
     # Resolve model overrides from the version onto global org config (skip
     # when the caller already resolved it).
@@ -1128,6 +1131,8 @@ async def _run_pipeline_impl(
     # One call monitor owns user-idle, response and duration limits in both shapes.
     call_monitor_processor = engine.call_monitor
     call_monitor_processor.max_call_duration_seconds = max_call_duration_seconds
+    call_monitor_processor.billable_limit_seconds = billable_limit_seconds
+    unbilled_seconds[0] = engine.hold_tracker.excluded_seconds
     call_monitor_processor.bind_user(
         user_context_aggregator, idle_timeout=max_user_idle_timeout
     )

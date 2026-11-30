@@ -114,6 +114,7 @@ from api.services.workflow.tools.bring_user import (
     BRING_USER_CONTEXT_KEY,
     BRING_USER_FUNCTION_NAME,
 )
+from api.services.platform.hold import ON_HOLD_REASON, HoldTracker
 from api.services.workflow.tools.keypad import (
     KEYPAD_CONTEXT_KEY,
     KEYPAD_FUNCTION_NAME,
@@ -310,6 +311,14 @@ class PipecatEngine:
             ),
             max_duration_end_task_callback=self.create_max_duration_callback(),
         )
+        # Hold periods: the account's minutes pause in them (platform calls).
+        self.hold_tracker = HoldTracker()
+        self.call_monitor.unbilled_seconds = self.hold_tracker.excluded_seconds
+        self.call_monitor.on_user_turn_started = self.hold_tracker.other_side_started
+        self.call_monitor.on_user_turn_words = self.hold_tracker.other_side_said_words
+        self.call_monitor.on_bot_started_speaking = self.hold_tracker.agent_spoke
+        self.call_monitor.on_bot_stopped_speaking = self.hold_tracker.agent_stopped
+        self.call_monitor.idle_paused = lambda: self.hold_tracker.on_hold
         self.speech_playback.add_observer(self.call_monitor)
         self.greeting = GreetingController(
             self.speech_playback,
@@ -655,6 +664,7 @@ class PipecatEngine:
                 )
                 return
             self._keys_pressed_count += len(keys)
+            self.hold_tracker.agent_acted()
             logger.info(f"LLM Function Call EXECUTED: press_keys {keys}")
             # Twilio menus and carrier menus take presses as signalling, not
             # as tones in the audio, so the carrier sends them where it can.
@@ -692,6 +702,10 @@ class PipecatEngine:
         async def keep_listening_func(
             function_call_params: FunctionCallParams,
         ) -> None:
+            reason = function_call_params.arguments.get("reason")
+            if reason == ON_HOLD_REASON:
+                self.hold_tracker.hold_confirmed()
+            logger.info(f"LLM Function Call EXECUTED: keep_listening ({reason})")
             await function_call_params.result_callback(
                 {"status": "listening"},
                 properties=FunctionCallResultProperties(run_llm=False),
@@ -733,6 +747,7 @@ class PipecatEngine:
                 )
                 return
             self._bring_user_attempts += 1
+            self.hold_tracker.agent_acted()
             logger.info("LLM Function Call EXECUTED: bring_user_on_line")
             previous_limit = monitor.max_call_duration_seconds
             monitor.max_call_duration_seconds = max(previous_limit, limit)
@@ -1450,6 +1465,7 @@ class PipecatEngine:
     def set_answer_supervisor(self, supervisor, user_aggregator, idle_timeout: float):
         self.answer_supervisor = supervisor
         self.greeting.on_background_turn = supervisor.observe_background_turn
+        supervisor.on_wait_message = self.hold_tracker.wait_message_at_answer
         self._answer_user_aggregator = user_aggregator
         self.call_monitor.bind_user(user_aggregator, idle_timeout=idle_timeout)
 
