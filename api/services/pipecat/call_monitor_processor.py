@@ -108,6 +108,9 @@ class CallMonitorProcessor(FrameProcessor):
         # longest call. Seconds that ``unbilled_seconds`` gives do not count
         # against them. They always count against the longest call.
         self.billable_limit_seconds: float | None = None
+        # When set, the longest call applies to the seconds that count, and
+        # this is the limit for the full length of a call with a hold.
+        self.max_length_with_hold_seconds: float | None = None
         self.unbilled_seconds: Callable[[], float] = lambda: 0.0
         # Turns of the other side and speech of the agent, for the hold record.
         self.on_user_turn_started: Callable[[], None] | None = None
@@ -329,11 +332,20 @@ class CallMonitorProcessor(FrameProcessor):
         if self._start_time is None or self._end_task_frame_pushed:
             return
         elapsed = time.monotonic() - self._start_time
+        counted = elapsed
+        longest = self.max_call_duration_seconds
+        if self.max_length_with_hold_seconds is not None:
+            counted = elapsed - self.unbilled_seconds()
+            longest = max(longest, self.max_length_with_hold_seconds)
         within_minutes = (
             self.billable_limit_seconds is None
             or elapsed - self.unbilled_seconds() <= self.billable_limit_seconds
         )
-        if elapsed <= self.max_call_duration_seconds and within_minutes:
+        if (
+            counted <= self.max_call_duration_seconds
+            and elapsed <= longest
+            and within_minutes
+        ):
             return
         if self._max_duration_end_task_callback:
             await self._max_duration_end_task_callback()

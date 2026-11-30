@@ -196,6 +196,9 @@ async def get_account_status(organization_id: int) -> dict[str, Any]:
         "calls_in_last_24_hours": allowance.calls_last_24h,
         "daily_call_limit": allowance.daily_call_limit,
         "max_call_minutes": round(settings.max_call_seconds / 60, 1),
+        "max_call_minutes_with_hold": round(
+            settings.max_call_seconds_with_hold / 60, 1
+        ),
         "can_call": allowance.blocked_code is None and from_id is not None,
         "blocked_reason": allowance.blocked_message,
         "test_period": bool(settings.destination_allowlist),

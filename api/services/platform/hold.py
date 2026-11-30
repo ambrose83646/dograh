@@ -17,7 +17,8 @@ A period shorter than ``MIN_HOLD_SECONDS`` is not recorded. A short wait is
 a part of the conversation, and a menu that connects a call ("one moment,
 please") is quiet for some seconds too.
 
-The provider bills the full call. Only the account's minutes pause.
+The provider bills the full call. Only the account's minutes and the
+longest-call limit pause; a second limit ends a call with a long hold.
 """
 
 import time

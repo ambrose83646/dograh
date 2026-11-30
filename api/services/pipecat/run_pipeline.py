@@ -742,8 +742,12 @@ async def _run_pipeline_impl(
     # minutes left. A call must also stop when the minutes run out during it.
     bring_user_call_seconds = None
     billable_limit_seconds = None
+    max_length_with_hold_seconds = None
     unbilled_seconds = [lambda: 0.0]
     if get_platform_settings().enabled:
+        max_length_with_hold_seconds = (
+            get_platform_settings().max_call_seconds_with_hold
+        )
         from api.services.platform.allowance import get_allowance_status
 
         allowance = await get_allowance_status(
@@ -782,7 +786,7 @@ async def _run_pipeline_impl(
             pack_watch.add_done_callback(_background_tasks.discard)
         else:
             # Hold periods do not use the minutes, so this limit is apart from
-            # the longest call, which hold periods do not make longer.
+            # the longest call.
             billable_limit_seconds = max(1, allowance.remaining_seconds)
 
     # Resolve model overrides from the version onto global org config (skip
@@ -1132,6 +1136,7 @@ async def _run_pipeline_impl(
     call_monitor_processor = engine.call_monitor
     call_monitor_processor.max_call_duration_seconds = max_call_duration_seconds
     call_monitor_processor.billable_limit_seconds = billable_limit_seconds
+    call_monitor_processor.max_length_with_hold_seconds = max_length_with_hold_seconds
     unbilled_seconds[0] = engine.hold_tracker.excluded_seconds
     call_monitor_processor.bind_user(
         user_context_aggregator, idle_timeout=max_user_idle_timeout

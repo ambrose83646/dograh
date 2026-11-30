@@ -54,6 +54,9 @@ class PlatformSettings:
     # shows the tools and the fields for inbound calls.
     inbound_tools: bool
     max_call_seconds: int
+    # The longest call when a part of it was on hold. Hold time does not
+    # count for ``max_call_seconds``.
+    max_call_seconds_with_hold: int
     daily_call_limit: int
     # E.164 prefixes users may dial, e.g. "+1". Empty means no restriction.
     allowed_prefixes: tuple[str, ...]
@@ -109,6 +112,9 @@ def get_platform_settings() -> PlatformSettings:
         transcript_days=float(os.getenv("PLATFORM_TRANSCRIPT_DAYS", "30")),
         inbound_tools=os.getenv("PLATFORM_INBOUND_TOOLS", "false").lower() == "true",
         max_call_seconds=int(os.getenv("PLATFORM_MAX_CALL_SECONDS", "600")),
+        max_call_seconds_with_hold=int(
+            os.getenv("PLATFORM_MAX_CALL_SECONDS_WITH_HOLD", "1800")
+        ),
         daily_call_limit=int(os.getenv("PLATFORM_DAILY_CALL_LIMIT", "20")),
         allowed_prefixes=_csv("PLATFORM_ALLOWED_PREFIXES"),
         destination_allowlist=_csv("PLATFORM_DESTINATION_ALLOWLIST"),

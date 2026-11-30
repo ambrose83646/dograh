@@ -63,7 +63,8 @@ The first build takes about 10 minutes.
 | `PLATFORM_BILLING_URL` | empty | Page where a user starts the monthly plan and sets the limit of minute packs. The agent gets this address when the minutes are low or used. |
 | `PLATFORM_BILLING_WEBHOOK_URL` | empty | Address of the billing system. The service sends `pack_needed` there when an account has fewer than 5 minutes. Empty: nothing is sent. |
 | `PLATFORM_BILLING_WEBHOOK_SECRET` | empty | Signs each `pack_needed` request (HMAC SHA-256 of the body, header `X-Platform-Signature`). |
-| `PLATFORM_MAX_CALL_SECONDS` | `600` | Longest single call. |
+| `PLATFORM_MAX_CALL_SECONDS` | `600` | Longest single call. Time on hold does not count. |
+| `PLATFORM_MAX_CALL_SECONDS_WITH_HOLD` | `1800` | Longest single call when a part of it was on hold. The provider bills the hold time; the account does not pay for it. |
 | `PLATFORM_DAILY_CALL_LIMIT` | `20` | Calls for each account in 24 hours. |
 | `PLATFORM_TRANSCRIPT_DAYS` | `30` | The words of a call are deleted when the call is this old. The privacy policy of the site gives the same time. |
 | `PLATFORM_ALLOWED_PREFIXES` | `+1` | Number prefixes that users can call. |

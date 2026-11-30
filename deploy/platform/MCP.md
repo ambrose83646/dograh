@@ -94,7 +94,8 @@ No parameters. Fields of the result:
 | `minutes_note` | Text for the user when less than 20% of the minutes remain |
 | `automatic_packs` | `limit` and `added_this_period` |
 | `calls_in_last_24_hours`, `daily_call_limit` | The limit is 20 |
-| `max_call_minutes` | 10 |
+| `max_call_minutes` | 10. Time on hold does not count. |
+| `max_call_minutes_with_hold` | 30: the longest call when a part of it was on hold |
 | `can_call` | True when a call is possible now |
 | `blocked_reason` | Text for the user when a call is not possible |
 | `voice`, `voice_options` | `eve`, `ara`, `leo`, `rex`, `sal` |

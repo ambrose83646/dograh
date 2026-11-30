@@ -34,6 +34,17 @@ How this can fail (written before the code):
     as before this change.
 11. The minutes do not start to count again after the hold: a call with few
     minutes left is not cut in the conversation after the hold.
+
+With ``--limits`` the run tests the two limits for the length of a call. The
+service must then run with short limits (``PLATFORM_MAX_CALL_SECONDS`` and
+``PLATFORM_MAX_CALL_SECONDS_WITH_HOLD``); the run reads them from the
+account status.
+
+12. A call with a hold is cut at the limit for a call without a hold.
+13. A hold that does not end keeps the line open: the call is not cut at the
+    limit for a call with a hold.
+14. The limit for a call without a hold is gone: a call with no hold runs
+    until the longer limit.
 """
 
 import argparse
@@ -268,6 +279,59 @@ async def run(args, report: Report) -> None:
                     f"{record.get('billed_seconds', record.get('duration_seconds'))} s"
                 )
 
+            if args.limits:
+                status = await lena_tool("get_account_status")
+                short = status["max_call_minutes"] * 60
+                long = status["max_call_minutes_with_hold"] * 60
+                report.evidence["limits_seconds"] = [short, long]
+                if not (short <= 90 and short + 60 <= long <= 240):
+                    raise RuntimeError(
+                        f"the service must run with short limits, has {short}, {long}"
+                    )
+                script, true_hold = message_queue(5)
+                through = await call("hold_past_short_limit_call",
+                                     shop.answer_with_script(script))  # fmt: skip
+                report.check(
+                    f"With a limit of {short:.0f} seconds for a call, a call "
+                    f"with a hold of about {true_hold:.0f} seconds is not cut: "
+                    "the agent gets the answer from the person",
+                    through["duration_seconds"] > true_hold + 15
+                    and got_answer(through),
+                    describe(through, true_hold),
+                )
+                endless = say(FIRST) + (pause(20) + say(AGAIN)) * 14
+                stuck = await call("hold_with_no_end_call",
+                                   shop.answer_with_script(endless))  # fmt: skip
+                report.check(
+                    "A hold that does not end: the service ends the call at "
+                    f"the limit of {long:.0f} seconds for a call with a hold, "
+                    "10 seconds more at most, and counts only the time "
+                    "before the hold",
+                    long - 3 <= stuck["duration_seconds"] <= long + 10
+                    and stuck.get("disposition") == "call_duration_exceeded"
+                    and stuck["usage_record"]["billable_seconds"] <= 15,
+                    describe(stuck) + f"; {stuck.get('disposition')}",
+                )
+                talk = (
+                    '<Say loop="20">We are open on Saturday from nine to five. '
+                    "On all other days we are open from eight to six.</Say>"
+                )
+                plain = await call(
+                    "no_hold_call",
+                    shop.answer_with_script(
+                        say("Hello, Bright Bikes.") + listen(20, echo(talk))
+                    ),
+                )
+                report.check(
+                    "A call with no hold: the service ends it at the limit of "
+                    f"{short:.0f} seconds, 10 seconds more at most",
+                    short - 3 <= plain["duration_seconds"] <= short + 10
+                    and held(plain) == 0
+                    and plain.get("disposition") == "call_duration_exceeded",
+                    describe(plain) + f"; {plain.get('disposition')}",
+                )
+                return
+
             # --- 1. A queue with music --------------------------------------
             script, true_music = music_queue()
             music = await call("music_queue_call", shop.answer_with_script(script))
@@ -452,6 +516,7 @@ def main() -> int:
         "--twilio-auth-token", default=os.getenv("PLATFORM_TWILIO_AUTH_TOKEN", "")
     )
     parser.add_argument("--out", required=True)
+    parser.add_argument("--limits", action="store_true")
     args = parser.parse_args()
     report = Report()
     try:
