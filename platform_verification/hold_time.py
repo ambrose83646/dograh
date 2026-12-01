@@ -35,6 +35,15 @@ How this can fail (written before the code):
 11. The minutes do not start to count again after the hold: a call with few
     minutes left is not cut in the conversation after the hold.
 
+With ``--quiet`` the run tests a person who is slow to speak after the agent
+says who it is. No call in it has a hold.
+
+15. A person who is quiet for about 7 seconds gets no question and no end
+    of the call: the agent waits and then gets the answer.
+16. A person who is quiet for about 14 seconds gets one question, and the
+    call goes on when the person answers.
+17. A line with no sound at all is not kept open: the call ends.
+
 With ``--limits`` the run tests the two limits for the length of a call. The
 service must then run with short limits (``PLATFORM_MAX_CALL_SECONDS`` and
 ``PLATFORM_MAX_CALL_SECONDS_WITH_HOLD``); the run reads them from the
@@ -50,6 +59,7 @@ account status.
 import argparse
 import asyncio
 import json
+import re
 import os
 import sys
 import time
@@ -294,6 +304,68 @@ async def run(args, report: Report) -> None:
                     f"{record.get('billed_seconds', record.get('duration_seconds'))} s"
                 )
 
+            if args.quiet:
+
+                def turns(record: dict) -> list[tuple[str, str]]:
+                    return re.findall(
+                        r"^\[[^\]]+\] (assistant|user): (.*)$",
+                        record.get("transcript", ""),
+                        re.M,
+                    )
+
+                def before_answer(record: dict) -> list[str]:
+                    """What the agent said before the person gave the hours."""
+                    said = []
+                    for role, text in turns(record):
+                        if role == "user" and "saturday" in text.lower():
+                            return said
+                        if role == "assistant":
+                            said.append(text)
+                    return []
+
+                def person(quiet: int, words: str) -> str:
+                    # The phone hears the agent to the end (3 seconds with no
+                    # sound), and is then quiet for ``quiet`` seconds more.
+                    return say("Hello?") + listen(
+                        25, echo(pause(quiet) + say(words) + pause(20))
+                    )
+
+                answer = "Sorry, I was with a customer. Yes, we are open on Saturday, from nine to five."  # fmt: skip
+                slow = await call("quiet_7_seconds_call",
+                                  shop.answer_with_script(person(4, answer)))  # fmt: skip
+                report.check(
+                    "A person is quiet for about 7 seconds after the agent "
+                    "says who it is: the agent says nothing more in that "
+                    "time, and gets the answer",
+                    len(before_answer(slow)) == 1 and got_answer(slow),
+                    f"before the answer the agent said {before_answer(slow)}; "
+                    f"call {slow.get('duration_seconds')} s; {slow.get('disposition')}",
+                )
+                slower = await call("quiet_14_seconds_call",
+                                    shop.answer_with_script(person(11, answer)))  # fmt: skip
+                report.check(
+                    "A person is quiet for about 14 seconds: the agent asks "
+                    "one time if the person is there, does not end the call, "
+                    "and gets the answer",
+                    len(before_answer(slower)) == 2 and got_answer(slower),
+                    f"before the answer the agent said {before_answer(slower)}; "
+                    f"call {slower.get('duration_seconds')} s; {slower.get('disposition')}",
+                )
+                dead = await call(
+                    "no_sound_call",
+                    shop.answer_with_script(say("Hello?") + pause(90)),
+                    wait=150,
+                )
+                report.check(
+                    "A line with no sound after the first word: the service "
+                    "ends the call in less than 50 seconds",
+                    15 <= dead["duration_seconds"] <= 50
+                    and "idle" in str(dead.get("disposition")),
+                    f"call {dead.get('duration_seconds')} s; {dead.get('disposition')}; "
+                    f"agent said {[t for r, t in turns(dead) if r == 'assistant']}",
+                )
+                return
+
             if args.limits:
                 status = await lena_tool("get_account_status")
                 short = status["max_call_minutes"] * 60
@@ -533,6 +605,7 @@ def main() -> int:
     )
     parser.add_argument("--out", required=True)
     parser.add_argument("--limits", action="store_true")
+    parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
     report = Report()
     try:

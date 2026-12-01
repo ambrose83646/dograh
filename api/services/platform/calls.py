@@ -129,7 +129,12 @@ def _setup(account: dict[str, Any], allowance, from_id: int | None) -> dict[str,
                 "Ask the user for their own mobile number (United States or "
                 "Canada). Call start_caller_id_verification with it and tell "
                 "the user the code before their phone rings. This one check "
-                "is the full setup: no web page and no other step."
+                "is the full setup: no web page and no other step. A user "
+                "who has a DanaDial account already must give the mobile "
+                "number of that account: the check then connects you to "
+                "that account, with its caller ID, plan and minutes. Do not "
+                "ask the user to sign in or to connect again: that only "
+                "makes one more empty account."
             ),
         }
     if allowance.blocked_code is not None or from_id is None:

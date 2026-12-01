@@ -1137,6 +1137,10 @@ async def _run_pipeline_impl(
     call_monitor_processor.max_call_duration_seconds = max_call_duration_seconds
     call_monitor_processor.billable_limit_seconds = billable_limit_seconds
     call_monitor_processor.max_length_with_hold_seconds = max_length_with_hold_seconds
+    if get_platform_settings().enabled:
+        # The agent calls a person who did not expect the call. After the
+        # agent says who it is, that person can need more than 3 seconds.
+        call_monitor_processor.post_greeting_idle_cap_seconds = None
     unbilled_seconds[0] = engine.hold_tracker.excluded_seconds
     call_monitor_processor.bind_user(
         user_context_aggregator, idle_timeout=max_user_idle_timeout

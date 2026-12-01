@@ -111,6 +111,9 @@ class CallMonitorProcessor(FrameProcessor):
         # When set, the longest call applies to the seconds that count, and
         # this is the limit for the full length of a call with a hold.
         self.max_length_with_hold_seconds: float | None = None
+        # After the greeting, the idle wait is this short until the other side
+        # speaks. None: the configured idle timeout applies from the start.
+        self.post_greeting_idle_cap_seconds: float | None = 3.0
         self.unbilled_seconds: Callable[[], float] = lambda: 0.0
         # Turns of the other side and speech of the agent, for the hold record.
         self.on_user_turn_started: Callable[[], None] | None = None
@@ -256,8 +259,12 @@ class CallMonitorProcessor(FrameProcessor):
         self._cancel_deadline()
         self._deadline_kind = "idle"
         timeout = self.user_idle_timeout
-        if not self._user_spoke_after_greeting and self._greeting_finished():
-            timeout = min(timeout, 3.0)
+        if (
+            self.post_greeting_idle_cap_seconds is not None
+            and not self._user_spoke_after_greeting
+            and self._greeting_finished()
+        ):
+            timeout = min(timeout, self.post_greeting_idle_cap_seconds)
         self._deadline = asyncio.get_running_loop().call_later(
             timeout, self._idle_expired, self._revision
         )
