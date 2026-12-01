@@ -117,10 +117,8 @@ If you allow this, your assistant can:</p>
 <div class="row">
 <button type="submit" name="decision" value="cancel">Cancel</button>
 <button type="submit" name="decision" value="allow" class="allow">Allow</button>
-</div></form>{existing}"""
+</div></form>"""
 
-_EXISTING = """<p class="foot" style="margin:1.25rem 0 0">Do you have a DanaDial
-account already? <a href="{url}">Sign in to use that account.</a></p>"""
 
 _TOO_MANY = """<p class="eyebrow">Not now</p>
 <h1>Too many new accounts <em>today.</em></h1>
@@ -136,30 +134,28 @@ def _page(body: str, status: int = 200) -> HTMLResponse:
     return HTMLResponse(_PAGE.format(body=body), status_code=status, headers=_HEADERS)
 
 
+def _to_site(request: str) -> RedirectResponse:
+    site = get_platform_settings().account_consent_url
+    return RedirectResponse(
+        f"{site}?request={quote(request)}",
+        status_code=303,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @router.get("/oauth/consent", include_in_schema=False)
-async def consent_page(request: str = "", direct: str = "") -> Response:
+async def consent_page(request: str = "") -> Response:
     saved = await provider.consent_request(request) if request else None
     if saved is None:
         return _page(_EXPIRED, 400)
-    site = get_platform_settings().account_consent_url
-    if site and not direct:
-        # The web site knows if this person is signed in. It shows its own
-        # page to a signed-in person, and sends all others back here.
-        return RedirectResponse(
-            f"{site}?request={quote(request)}",
-            status_code=303,
-            headers={"Cache-Control": "no-store"},
-        )
-    existing = ""
-    if site:
-        existing = _EXISTING.format(
-            url=escape(f"{site}?request={quote(request)}&sign_in=1")
-        )
+    if get_platform_settings().account_consent_url:
+        # The web site makes the person sign in with their phone. A person
+        # with an account gets that account, and a new person gets a new one.
+        return _to_site(request)
     return _page(
         _CONSENT.format(
             client=escape(saved["client_name"][:80] or "An assistant"),
             request=escape(request),
-            existing=existing,
         )
     )
 
@@ -170,6 +166,11 @@ async def consent_decision(
     request: str = Form(default=""),
     decision: str = Form(default=""),
 ) -> Response:
+    if decision == "allow" and get_platform_settings().account_consent_url:
+        # "Allow" with no sign-in would make an empty account.
+        if await provider.consent_request(request) is None:
+            return _page(_EXPIRED, 400)
+        return _to_site(request)
     try:
         where = await provider.decide(
             request,

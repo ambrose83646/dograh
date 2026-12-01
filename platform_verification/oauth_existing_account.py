@@ -1,4 +1,4 @@
-"""A signed-in person connects an assistant to the account that they have.
+"""A person must sign in to connect an assistant, and gets their own account.
 
 The run does what a person, the web site and a plugin host do. Maria has a
 DanaDial account from the web site (phone sign-in) with a paid plan. She adds
@@ -13,9 +13,10 @@ The service must run with PLATFORM_ACCOUNT_CONSENT_URL set to the address in
 How this can fail (written before the code):
 
  1. The consent address still shows the page that makes a new account, so a
-    signed-in person never gets to the web site.
- 2. A person with no account cannot get back to the page that makes a new
-    account, or that page has no way to sign in.
+    person never gets to the sign-in of the web site.
+ 2. A person who is not signed in sends "Allow" to the service directly and
+    gets an empty account. A person with a verified caller ID then has an
+    assistant that cannot call.
  3. The web site cannot show which assistant asks, or the request for that
     uses the consent step.
  4. A request with no session, with a session that was signed out, or with
@@ -29,16 +30,16 @@ How this can fail (written before the code):
     with no action of Maria.
  9. "Cancel" on the web site gives tokens, or does not tell the host.
 10. Maria signs out of the web site and her assistant stops.
-11. A person who is not signed in can no longer connect: the old path, with
-    a new account and the phone check, is broken.
+11. A new person cannot connect: the sign-in of the web site makes their
+    account, but the assistant does not get it.
 12. The owner of a closed account connects an assistant to it.
+13. The token of an assistant connects one more assistant to the account.
 """
 
 import argparse
 import asyncio
 import json
 import os
-import re
 import secrets
 import sys
 from datetime import UTC, datetime, timedelta
@@ -147,21 +148,24 @@ async def run(args, report: Report) -> None:
             # --- The browser goes to the web site first ----------------------
             step = await begin(host)
             hop = await http.get(step["consent_url"])
-            direct = await http.get(step["consent_url"] + "&direct=1")
-            link = re.search(r'href="([^"]+sign_in=1)"', direct.text)
+            before = await oauth_organizations()
+            no_sign_in = await http.post(
+                base + "/oauth/consent",
+                data={"request": step["request"], "decision": "allow"},
+            )
+            to_site = f"{site}?request={step['request']}"
             report.check(
-                "The consent address sends the browser to the page of the web "
-                "site, with the consent step. A person who is not signed in "
-                'comes back to a page that has "Allow" and a link to sign in',
+                "The consent address sends the browser to the sign-in page of "
+                'the web site, with the consent step. "Allow" with no sign-in '
+                "gives no code and makes no account: it goes to the same page",
                 hop.status_code == 303
-                and hop.headers.get("location") == f"{site}?request={step['request']}"
-                and direct.status_code == 200
-                and 'value="allow"' in direct.text
-                and link is not None
-                and link.group(1).startswith(f"{site}?request={step['request']}"),
-                f"first: HTTP {hop.status_code} to {hop.headers.get('location', '')[:60]}; "
-                f"direct: HTTP {direct.status_code}; sign-in link: "
-                f"{link.group(1)[:60] if link else None}",
+                and hop.headers.get("location") == to_site
+                and no_sign_in.status_code == 303
+                and no_sign_in.headers.get("location") == to_site
+                and await oauth_organizations() == before,
+                f"page: HTTP {hop.status_code} to {hop.headers.get('location', '')[:44]}; "
+                f'"Allow" with no sign-in: HTTP {no_sign_in.status_code} to '
+                f"{no_sign_in.headers.get('location', '')[:44]}",
             )
 
             # --- The web site asks which assistant this is --------------------
@@ -178,30 +182,20 @@ async def run(args, report: Report) -> None:
             )
 
             # --- Requests that must not connect an assistant ------------------
-            before = await oauth_organizations()
-            stranger_tokens = await host.authorize()
-            (stranger_org,) = await oauth_organizations() - before
-            made.append(stranger_org)
             allow = {"decision": "allow"}
             no_session = await api.post(consent_api(step), json=allow)
             made_up = await api.post(
                 consent_api(step), json=allow,
                 headers={"Authorization": "Bearer " + secrets.token_urlsafe(40)},
             )  # fmt: skip
-            assistant = await api.post(
-                consent_api(step), json=allow,
-                headers={"Authorization": f"Bearer {stranger_tokens['access_token']}"},
-            )  # fmt: skip
             still = await api.get(consent_api(step), headers=maria_auth)
             report.check(
-                "A request with no session, with a made-up session, or with "
-                "the token of an assistant is refused, and the consent step "
-                "stays valid for Maria",
-                [no_session.status_code, made_up.status_code, assistant.status_code]
-                == [401, 401, 401]
+                "A request with no session or with a made-up session is "
+                "refused, and the consent step stays valid for Maria",
+                [no_session.status_code, made_up.status_code] == [401, 401]
                 and still.status_code == 200,
                 f"no session {no_session.status_code}, made-up "
-                f"{made_up.status_code}, assistant token {assistant.status_code}; "
+                f"{made_up.status_code}; "
                 f"step after: HTTP {still.status_code}",
             )
 
@@ -236,9 +230,22 @@ async def run(args, report: Report) -> None:
                 f"{maria_view['plan']!r}, {maria_view['minutes_total']} minutes",
             )
 
+            # --- The assistant cannot give Maria's account to others ----------
+            other_step = await begin(host)
+            by_assistant = await api.post(
+                consent_api(other_step), json=allow,
+                headers={"Authorization": f"Bearer {token}"},
+            )  # fmt: skip
+            report.check(
+                "The token of Maria's assistant cannot connect one more "
+                "assistant to her account",
+                bool(token) and by_assistant.status_code == 401,
+                f"HTTP {by_assistant.status_code}",
+            )
+
             # --- The step is used ---------------------------------------------
             second = await api.post(consent_api(step), json=allow, headers=maria_auth)
-            page_after = await http.get(step["consent_url"] + "&direct=1")
+            page_after = await http.get(step["consent_url"])
             form_after = await http.post(
                 base + "/oauth/consent",
                 data={"request": step["request"], "decision": "allow"},
@@ -294,29 +301,6 @@ async def run(args, report: Report) -> None:
                 f"sign-out {signed_out.status_code}; request after {late.status_code}",
             )
 
-            # --- A person with no account: the old path -------------------------
-            before = await oauth_organizations()
-            new_step = await begin(host)
-            new_back = await host.decide(new_step["consent_url"] + "&direct=1", "allow")
-            new_tokens = await tokens_for(
-                host, new_step, new_back.headers.get("location", "")
-            )
-            new_status = await tool(
-                mcp_url, new_tokens.json().get("access_token", ""), "get_account_status"
-            )
-            new_orgs = await oauth_organizations() - before
-            made.extend(new_orgs)
-            report.check(
-                "A person who is not signed in still gets a new account that "
-                "must do the phone check",
-                new_back.status_code == 303
-                and len(new_orgs) == 1
-                and new_status.get("setup", {}).get("state") == "verify_phone"
-                and new_status.get("plan") != PLAN,
-                f"HTTP {new_back.status_code}; new accounts {sorted(new_orgs)}; "
-                f"setup {new_status.get('setup', {}).get('state')}",
-            )
-
             # --- A closed account ----------------------------------------------
             seen = set(await phone.texts())
             await op("POST", "phone-identities/reset-code-limit", **me)
@@ -338,7 +322,47 @@ async def run(args, report: Report) -> None:
                 f"same account after a new sign-in: {same_account}; HTTP "
                 f"{closed.status_code}",
             )
-            report.evidence.update(maria=maria_org, stranger=stranger_org)
+
+            # --- A new person: the sign-in of the web site makes the account ---
+            (await op("POST", "phone-identities/release", **me)).raise_for_status()
+            await op("POST", "phone-identities/reset-code-limit", **me)
+            seen = set(await phone.texts())
+            await api.post("/api/v1/platform/auth/start", json=me)
+            codes = await phone.new_codes(seen)
+            newcomer = await api.post(
+                "/api/v1/platform/auth/verify", json={**me, "code": codes[0]}
+            )
+            new_auth = {"Authorization": f"Bearer {newcomer.json()['token']}"}
+            new_org = newcomer.json()["user"]["organization_id"]
+            made.append(new_org)
+            before = await oauth_organizations()
+            new_step = await begin(host)
+            new_allowed = await api.post(
+                consent_api(new_step), json=allow, headers=new_auth
+            )
+            new_tokens = await tokens_for(
+                host, new_step, new_allowed.json().get("redirect_to", "")
+            )
+            new_token = new_tokens.json().get("access_token", "")
+            new_status = await tool(mcp_url, new_token, "get_account_status")
+            new_view = (
+                await api.get("/api/v1/platform/account", headers=new_auth)
+            ).json()
+            report.check(
+                "A new person signs in on the web site and gets one account: "
+                "the assistant and the web site read the same account, which "
+                "is not Maria's, and no account with no phone is made",
+                new_org != maria_org
+                and new_allowed.status_code == 200
+                and new_view["organization_id"] == new_org
+                and new_status.get("plan") != PLAN
+                and new_status.get("minutes_total") == new_view["minutes_total"]
+                and await oauth_organizations() == before,
+                f"account {new_org} (Maria's was {maria_org}); assistant: plan "
+                f"{new_status.get('plan')!r}, {new_status.get('minutes_total')} "
+                f"minutes, setup {new_status.get('setup', {}).get('state')}",
+            )
+            report.evidence.update(maria=maria_org, newcomer=new_org)
         finally:
             await op("POST", "oauth/reset-limits")
             await op("POST", "phone-identities/release", **me)

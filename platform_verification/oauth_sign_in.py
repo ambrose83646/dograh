@@ -123,10 +123,6 @@ class Host:
     async def form(self, consent_url: str) -> tuple[str, dict]:
         """What the person's browser gets: the address and fields of the form."""
         page = await self.http.get(consent_url)
-        if page.status_code == 303:
-            # The service sent the browser to the web site. The web site sends
-            # a person who is not signed in back to the page of the service.
-            page = await self.http.get(consent_url + "&direct=1")
         fields = dict(
             re.findall(r'type="hidden" name="(\w+)" value="([^"]*)"', page.text)
         )
@@ -224,9 +220,6 @@ async def run(args, report: Report) -> None:
         first = await host.start(challenge, "state-1")
         consent_url = first.headers.get("location", "")
         page = await http.get(consent_url)
-        if page.status_code == 303:
-            # With a web site for signed-in persons, the page comes second.
-            page = await http.get(consent_url + "&direct=1")
         report.check(
             "The authorization does not give a code before the person acts: "
             "it shows a page of this service",

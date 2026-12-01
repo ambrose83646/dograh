@@ -33,9 +33,10 @@ class PlatformSettings:
     caller_id_daily_attempts: int
     free_seconds: int
     billing_url: str
-    # The page of the web site where a signed-in person connects an assistant
-    # to the account that they have already. The consent page sends the
-    # browser there first. Empty: each "Allow" makes a new account.
+    # The page of the web site where a person signs in with their phone and
+    # connects an assistant to their account. The consent page sends the
+    # browser there, and "Allow" with no sign-in is refused. Empty: each
+    # "Allow" makes a new account with no phone.
     account_consent_url: str
     # Where this service asks the billing system for a minute pack, and the
     # secret that signs the request. Empty: no request is sent.
