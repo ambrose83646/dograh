@@ -33,6 +33,9 @@ rings; they answer and enter the code on the keypad. Then call
 get_account_status again. After that, calls show the user's own number and
 the free minutes are ready. Do not ask the user for a key, a password, or an
 account: the phone check is the sign-up.
+When `setup.state` is "welcome", the setup is complete and
+`setup.next_step` has the steps for the user's first conversation: do them
+before other work, unless the user asked for a call already.
 
 How to make a call:
 1. Call place_call with the number in international format (+14155550123) and
@@ -313,7 +316,8 @@ async def get_account_status() -> dict:
 
     Call this first in each new conversation. `setup` gives the state of the
     first-run steps and the one next step: follow `setup.next_step` while
-    `setup.done` is false. Also completes a phone check: after the user
+    `setup.done` is false, and when `setup.state` is "welcome". Also completes
+    a phone check: after the user
     entered the code, `caller_id` shows the verified number.
     """
     status = await calls.get_account_status(await _organization_id())

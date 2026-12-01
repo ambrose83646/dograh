@@ -31,6 +31,15 @@ How this can fail (written before the code):
 13. Version 1 is for outbound calls only, but the assistant still sees
     inbound calls: in the instructions, in a tool, in a tool description, or
     in an answer of a tool. Or a hidden inbound tool still runs by its name.
+14. A new user gets no introduction: the assistant asks for a phone number
+    before it says what the service is.
+15. After the phone check the assistant does not get the steps of the first
+    conversation (introduction, test call, contacts), or gets them in the
+    wrong sequence.
+16. The steps of the first conversation come again in each answer or in
+    each new conversation.
+17. The test call is offered to the user's own number, which goes to
+    voicemail, or the text says that DanaDial keeps the user's contacts.
 """
 
 import argparse
@@ -140,6 +149,11 @@ async def run(args, report: Report) -> None:
                 first.get("setup", {}).get("state") == "verify_phone"
                 and first["setup"]["done"] is False
                 and "start_caller_id_verification" in first["setup"]["next_step"]
+                # The assistant says what the service is before it asks for
+                # a phone number.
+                and 0
+                <= first["setup"]["next_step"].find("what DanaDial does")
+                < first["setup"]["next_step"].find("mobile number")
                 and first["can_call"] is False
                 and "refused" in early,
                 f"state {first.get('setup', {}).get('state')!r}; early call: "
@@ -171,11 +185,50 @@ async def run(args, report: Report) -> None:
             report.check(
                 "After the code, setup is complete with one phone call: the "
                 "caller ID is her phone and the account can call",
-                status["setup"]["state"] == "ready"
+                status["setup"]["state"] == "welcome"
+                and status["setup"]["done"] is True
                 and status["caller_id"] == phone.number
                 and status["can_call"] is True,
                 f"state {status['setup']['state']!r}; caller ID "
                 f"{status['caller_id']}; minutes {status['minutes_remaining']}",
+            )
+
+            # --- The first conversation: introduction, test call, contacts ----
+            welcome = status["setup"]["next_step"]
+            places = [
+                welcome.find(words)
+                for words in (
+                    "what DanaDial does",
+                    "test call",
+                    "phone contacts",
+                )
+            ]
+            report.check(
+                "The first answer after the phone check gives the steps of "
+                "the first conversation in sequence: say what DanaDial does, "
+                "offer a test call, recommend to link contacts in the "
+                "assistant",
+                0 <= places[0] < places[1] < places[2]
+                and phone.number in welcome
+                and "place_call" in welcome
+                and "DanaDial does not read or keep contacts" in welcome,
+                welcome[:160],
+            )
+            second = await lena_tool("get_account_status")
+            async with session(mcp_url, lena) as client:
+                new_conversation = await client.call_tool("get_account_status", {})
+            later = json.loads(new_conversation.content[0].text)
+            report.evidence["setup_after_welcome"] = [second["setup"], later["setup"]]
+            report.check(
+                "The steps of the first conversation are given one time: the "
+                "next answer, and a new conversation, say only that the setup "
+                "is complete",
+                second["setup"]["state"] == "ready"
+                and later["setup"]["state"] == "ready"
+                and "test call" not in second["setup"]["next_step"]
+                and "test call" not in later["setup"]["next_step"],
+                f"{second['setup']['next_step']!r}; new conversation: "
+                f"{later['setup']['state']!r}",
             )
 
             # --- A real call on hold; the assistant stops it ------------------

@@ -6,7 +6,7 @@ through it; ids that arrive from a client are never trusted on their own.
 """
 
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -104,6 +104,42 @@ def _from_number(account: dict[str, Any]) -> tuple[int | None, str | None]:
     return None, None
 
 
+# What a new user hears first. One text, so the two steps that use it agree.
+_INTRODUCTION = (
+    "Tell the user in two or three sentences what DanaDial does and how to "
+    "use it: DanaDial gives you a phone. You call a business or a person for "
+    "the user, for example to make or change an appointment, to ask about "
+    "opening hours or a price, or to wait on hold. A voice agent with the "
+    'name "Dana Dial" speaks on the call, and the user gets the result and '
+    "the transcript from you. To use it, the user tells you who to call and "
+    "what to get done; you do the rest."
+)
+
+
+def _welcome(account: dict[str, Any], allowance) -> str:
+    """The steps for the first conversation after the phone check."""
+    minutes = int(allowance.remaining_seconds // 60)
+    return (
+        "This is the first conversation of this user with DanaDial. Do these "
+        "steps in this sequence, and wait for the user's answer after step 2. "
+        f"1. If you did not do this in this conversation already: "
+        f"{_INTRODUCTION[0].lower()}{_INTRODUCTION[1:]} Say that calls show "
+        f"the user's own number, {account.get('caller_id')}, and that "
+        f"{minutes} call minutes are ready. "
+        "2. Ask the user if they want to place a test call now. If yes, ask "
+        "who to call and what to say, then use place_call. Do not call the "
+        "user's own number for the test: a phone that calls itself goes to "
+        "voicemail. A friend, a second phone, or a business with a real "
+        "question are good tests. "
+        "3. Recommend that the user links their phone contacts to you with "
+        "your own connectors or settings, if you have such a feature. The "
+        'user can then say "call Sam" and you find the number. Say that '
+        "this is a feature of you, the assistant: DanaDial does not read or "
+        "keep contacts, and it works without them. "
+        "These steps are given one time only."
+    )
+
+
 def _setup(account: dict[str, Any], allowance, from_id: int | None) -> dict[str, Any]:
     """Where the user is in the first-run steps, and the one next step.
 
@@ -126,6 +162,8 @@ def _setup(account: dict[str, Any], allowance, from_id: int | None) -> dict[str,
             "state": "verify_phone",
             "done": False,
             "next_step": (
+                f"First: {_INTRODUCTION[0].lower()}{_INTRODUCTION[1:]} Then do "
+                "the one setup step. "
                 "Ask the user for their own mobile number (United States or "
                 "Canada). Call start_caller_id_verification with it and tell "
                 "the user the code before their phone rings. This one check "
@@ -144,11 +182,25 @@ def _setup(account: dict[str, Any], allowance, from_id: int | None) -> dict[str,
             "next_step": allowance.blocked_message
             or "This account cannot call now. Try again in a minute.",
         }
+    if _welcome_is_due(account, allowance):
+        return {
+            "state": "welcome",
+            "done": True,
+            "next_step": _welcome(account, allowance),
+        }
     return {
         "state": "ready",
         "done": True,
         "next_step": "Setup is complete. Ask the user which call to make.",
     }
+
+
+def _welcome_is_due(account: dict[str, Any], allowance) -> bool:
+    """True one time for each account: after the phone check, before a call.
+
+    An account that used minutes already knows the service.
+    """
+    return not account.get("welcome_shown_at") and allowance.used_seconds == 0
 
 
 async def get_account_status(organization_id: int) -> dict[str, Any]:
@@ -171,8 +223,17 @@ async def get_account_status(organization_id: int) -> dict[str, Any]:
             "Not set. Use start_caller_id_verification with a phone number "
             "the user owns. Outbound calls then show that number."
         )
+    setup = _setup(account, allowance, from_id)
+    if setup["state"] == "welcome":
+        # Given now, so not again. A failure here must not stop the answer.
+        try:
+            await update_platform_account(
+                organization_id, welcome_shown_at=datetime.now(UTC).isoformat()
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"Welcome of account {organization_id} not saved: {exc}")
     return {
-        "setup": _setup(account, allowance, from_id),
+        "setup": setup,
         "caller_id": account.get("caller_id"),
         "caller_id_status": caller_id_status,
         "outbound_calls_from": from_number,
