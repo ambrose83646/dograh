@@ -3,13 +3,19 @@
 from datetime import timedelta
 from html import escape
 
-from fastapi import APIRouter, Depends, Form, Request
+from typing import Literal
+from urllib.parse import quote, urlsplit
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 from api.db import db_client
+from api.db.models import UserModel
 from api.routes.platform import _client_address, _require_operator
-from api.services.platform import oauth_accounts, transcript_retention
+from api.services.auth.depends import get_user_with_selected_organization
+from api.services.platform import oauth_accounts, phone_auth, transcript_retention
+from api.services.platform.provisioning import get_platform_account
 from api.services.platform.oauth import (
     PlatformOAuthProvider,
     TooManyAccounts,
@@ -111,7 +117,10 @@ If you allow this, your assistant can:</p>
 <div class="row">
 <button type="submit" name="decision" value="cancel">Cancel</button>
 <button type="submit" name="decision" value="allow" class="allow">Allow</button>
-</div></form>"""
+</div></form>{existing}"""
+
+_EXISTING = """<p class="foot" style="margin:1.25rem 0 0">Do you have a DanaDial
+account already? <a href="{url}">Sign in to use that account.</a></p>"""
 
 _TOO_MANY = """<p class="eyebrow">Not now</p>
 <h1>Too many new accounts <em>today.</em></h1>
@@ -128,14 +137,29 @@ def _page(body: str, status: int = 200) -> HTMLResponse:
 
 
 @router.get("/oauth/consent", include_in_schema=False)
-async def consent_page(request: str = "") -> HTMLResponse:
+async def consent_page(request: str = "", direct: str = "") -> Response:
     saved = await provider.consent_request(request) if request else None
     if saved is None:
         return _page(_EXPIRED, 400)
+    site = get_platform_settings().account_consent_url
+    if site and not direct:
+        # The web site knows if this person is signed in. It shows its own
+        # page to a signed-in person, and sends all others back here.
+        return RedirectResponse(
+            f"{site}?request={quote(request)}",
+            status_code=303,
+            headers={"Cache-Control": "no-store"},
+        )
+    existing = ""
+    if site:
+        existing = _EXISTING.format(
+            url=escape(f"{site}?request={quote(request)}&sign_in=1")
+        )
     return _page(
         _CONSENT.format(
             client=escape(saved["client_name"][:80] or "An assistant"),
             request=escape(request),
+            existing=existing,
         )
     )
 
@@ -159,6 +183,58 @@ async def consent_decision(
     return RedirectResponse(
         where, status_code=303, headers={"Cache-Control": "no-store"}
     )
+
+
+async def _signed_in_person(
+    user: UserModel = Depends(get_user_with_selected_organization),
+) -> UserModel:
+    """A person with a phone sign-in and an open account."""
+    if not get_platform_settings().enabled:
+        raise HTTPException(status_code=404, detail="Not found")
+    account = await get_platform_account(user.selected_organization_id)
+    if phone_auth.sign_in_phone(user) is None or account.get("closed"):
+        raise HTTPException(
+            status_code=403, detail="This sign-in cannot connect an assistant."
+        )
+    return user
+
+
+@router.get("/api/v1/platform/oauth/consent/{request_id}", include_in_schema=False)
+async def consent_details(
+    request_id: str, user: UserModel = Depends(_signed_in_person)
+) -> dict:
+    """What the web site shows a signed-in person before they decide."""
+    saved = await provider.consent_request(request_id)
+    if saved is None:
+        raise HTTPException(status_code=404, detail="This step is not valid now.")
+    return {
+        "client_name": saved["client_name"][:80] or "An assistant",
+        "returns_to": urlsplit(saved["redirect_uri"]).netloc
+        or urlsplit(saved["redirect_uri"]).scheme,
+    }
+
+
+class AccountConsentDecision(BaseModel):
+    decision: Literal["allow", "cancel"]
+
+
+@router.post("/api/v1/platform/oauth/consent/{request_id}", include_in_schema=False)
+async def account_consent_decision(
+    request_id: str,
+    body: AccountConsentDecision,
+    http_request: Request,
+    user: UserModel = Depends(_signed_in_person),
+) -> dict:
+    """A signed-in person lets the assistant use the account that they have."""
+    where = await provider.decide(
+        request_id,
+        allow=body.decision == "allow",
+        client_address=_client_address(http_request),
+        user_id=user.id,
+    )
+    if where is None:
+        raise HTTPException(status_code=404, detail="This step is not valid now.")
+    return {"redirect_to": where}
 
 
 @router.post(

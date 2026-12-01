@@ -225,9 +225,17 @@ class PlatformOAuthProvider(OAuthProvider):
         return json.loads(raw) if raw else None
 
     async def decide(
-        self, request_id: str, allow: bool, client_address: str
+        self,
+        request_id: str,
+        allow: bool,
+        client_address: str,
+        user_id: int | None = None,
     ) -> str | None:
         """Use the consent request one time. Returns where to send the person.
+
+        With ``user_id``, a signed-in person gives the assistant access to the
+        account that they have already. No account is made, so the limits for
+        new accounts do not apply.
 
         Each "Allow" makes an account and a Twilio subaccount, and the person
         has not proved who they are. Thus the number of new accounts has a
@@ -235,7 +243,7 @@ class PlatformOAuthProvider(OAuthProvider):
         Raises TooManyAccounts before the consent request is used.
         """
         store = phone_auth._store()
-        if allow:
+        if allow and user_id is None:
             if not await store.exists(f"oauth:consent:{request_id}"):
                 return None
             settings = get_platform_settings()
@@ -265,17 +273,19 @@ class PlatformOAuthProvider(OAuthProvider):
                 error_description="The person did not allow access.",
                 state=request["state"],
             )
-        user, _ = await db_client.get_or_create_user_by_provider_id(
-            ACCOUNT_PREFIX + secrets.token_hex(12)
-        )
-        await phone_auth._ensure_organization(user)
+        if user_id is None:
+            user, _ = await db_client.get_or_create_user_by_provider_id(
+                ACCOUNT_PREFIX + secrets.token_hex(12)
+            )
+            await phone_auth._ensure_organization(user)
+            user_id = user.id
         code = secrets.token_urlsafe(32)
         await phone_auth._store().set(
             f"oauth:code:{_hash(code)}",
             json.dumps(
                 {
                     "client_id": request["client_id"],
-                    "user_id": user.id,
+                    "user_id": user_id,
                     "redirect_uri": request["redirect_uri"],
                     "explicit": request["explicit"],
                     "scopes": request["scopes"],

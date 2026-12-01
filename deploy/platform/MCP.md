@@ -292,3 +292,51 @@ These need the owner's approval before a deploy.
 
 Check: `platform_verification/assistant_setup.py` (results in
 `platform_verification/results/assistant_setup/`).
+
+## Connect an assistant to an existing account
+
+A person who has a DanaDial account adds DanaDial to an assistant. Without
+this flow, "Allow" makes a new, empty account, and only the phone check joins
+it to the first account. With this flow, a person who is signed in to the web
+site connects the assistant to their account directly.
+
+The flow is on when `PLATFORM_ACCOUNT_CONSENT_URL` has the address of a page
+of the web site, for example `https://danadial.com/connect`.
+
+1. The assistant's host opens `https://app.danadial.com/oauth/consent?request=<id>`.
+   The service sends the browser to `<page>?request=<id>` (HTTP 303).
+2. The web site reads its own session.
+   - **Not signed in, and no `sign_in=1` in the address:** send the browser to
+     `https://app.danadial.com/oauth/consent?request=<id>&direct=1`. That page
+     has "Allow" for a new account, and a link "Sign in to use that account"
+     to `<page>?request=<id>&sign_in=1`.
+   - **Not signed in, with `sign_in=1`:** show the sign-in of the web site,
+     then continue as signed in.
+   - **Signed in:** show the page of step 3.
+3. The server of the web site asks the service which assistant this is, with
+   the person's session token:
+   `GET /api/v1/platform/oauth/consent/<id>` with `Authorization: Bearer <token>`.
+   The answer is `{"client_name": "...", "returns_to": "..."}`. Show both as
+   text (the name comes from the host: escape it). Show the account that the
+   assistant gets (its phone number), a button "Allow", a button "Cancel", and
+   a link "Use a new account" to the `direct=1` address of step 2.
+   HTTP 404: the step is used or is older than 10 minutes. Tell the person to
+   connect again from the assistant.
+4. On a button, the server of the web site sends the decision:
+   `POST /api/v1/platform/oauth/consent/<id>` with the same header and the
+   body `{"decision": "allow"}` or `{"decision": "cancel"}`. The answer is
+   `{"redirect_to": "<address>"}`. Send the browser to that address. It can be
+   an app address such as `cursor://...`, so use it as it is.
+   HTTP 401: the session is not valid. HTTP 403: the account is closed, or
+   the sign-in is not a phone sign-in. HTTP 404: as in step 3.
+
+Rules for the page of the web site:
+
+- Send the decision only from a POST of the page itself, with the session
+  cookie (`SameSite=Lax`). A link must never give access.
+- Do not put the page in a frame, and do not cache it.
+- The step `<id>` works one time. The assistant's access continues after the
+  person signs out of the web site; the person ends it from the assistant.
+
+`platform_verification/oauth_existing_account.py` tests the service side of
+this flow and plays the web site.

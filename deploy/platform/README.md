@@ -61,6 +61,7 @@ The first build takes about 10 minutes.
 | `PLATFORM_OTP_HOURLY_PER_ADDRESS` | `20` | Sign-in codes that one client address can request in one hour. |
 | `PLATFORM_OTP_EXEMPT_NUMBERS` | empty | Phone numbers in E.164 form, with commas between them. The day limit of sign-in codes does not apply to them. The one-minute wait and the limit for a client address stay. |
 | `PLATFORM_BILLING_URL` | empty | Page where a user starts the monthly plan and sets the limit of minute packs. The agent gets this address when the minutes are low or used. |
+| `PLATFORM_ACCOUNT_CONSENT_URL` | empty | Page of the web site where a signed-in person connects an assistant to the account that they have. The consent page sends the browser there with `?request=<id>`. Empty: each "Allow" makes a new account. See "Connect an assistant to an existing account" in `MCP.md`. |
 | `PLATFORM_BILLING_WEBHOOK_URL` | empty | Address of the billing system. The service sends `pack_needed` there when an account has fewer than 5 minutes. Empty: nothing is sent. |
 | `PLATFORM_BILLING_WEBHOOK_SECRET` | empty | Signs each `pack_needed` request (HMAC SHA-256 of the body, header `X-Platform-Signature`). |
 | `PLATFORM_MAX_CALL_SECONDS` | `600` | Longest single call. Time on hold does not count. |

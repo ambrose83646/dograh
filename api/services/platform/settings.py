@@ -33,6 +33,10 @@ class PlatformSettings:
     caller_id_daily_attempts: int
     free_seconds: int
     billing_url: str
+    # The page of the web site where a signed-in person connects an assistant
+    # to the account that they have already. The consent page sends the
+    # browser there first. Empty: each "Allow" makes a new account.
+    account_consent_url: str
     # Where this service asks the billing system for a minute pack, and the
     # secret that signs the request. Empty: no request is sent.
     billing_webhook_url: str
@@ -97,6 +101,7 @@ def get_platform_settings() -> PlatformSettings:
         ),
         free_seconds=int(os.getenv("PLATFORM_FREE_SECONDS", "600")),
         billing_url=os.getenv("PLATFORM_BILLING_URL", ""),
+        account_consent_url=os.getenv("PLATFORM_ACCOUNT_CONSENT_URL", ""),
         billing_webhook_url=os.getenv("PLATFORM_BILLING_WEBHOOK_URL", ""),
         billing_webhook_secret=os.getenv("PLATFORM_BILLING_WEBHOOK_SECRET", ""),
         sms_from=os.getenv("PLATFORM_SMS_FROM", ""),
