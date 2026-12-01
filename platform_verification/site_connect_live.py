@@ -9,7 +9,7 @@ text message of the test phone) and OPERATOR_TOKEN. The web site sends one
 code each minute for a phone, so wait one minute between runs.
 """
 
-import asyncio, json, os, re, secrets, sys
+import asyncio, json, os, secrets, sys
 from urllib.parse import parse_qs, urlsplit
 import httpx
 from pathlib import Path
