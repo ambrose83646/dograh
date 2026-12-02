@@ -13,7 +13,9 @@ import httpx
 from fastapi import HTTPException
 from loguru import logger
 
+from api.constants import FLEET_CONCURRENCY_LIMIT
 from api.db import db_client
+from api.services.call_concurrency import call_concurrency
 from api.services.platform import caller_id as caller_id_service
 from api.services.platform import conference, live_calls, packs
 from api.services.platform.agent_definitions import (
@@ -261,6 +263,9 @@ async def get_account_status(organization_id: int) -> dict[str, Any]:
         },
         "calls_in_last_24_hours": allowance.calls_last_24h,
         "daily_call_limit": allowance.daily_call_limit,
+        "max_calls_at_the_same_time": await call_concurrency.get_org_concurrent_limit(
+            organization_id
+        ),
         "max_call_minutes": round(settings.max_call_seconds / 60, 1),
         "max_call_minutes_with_hold": round(
             settings.max_call_seconds_with_hold / 60, 1
@@ -450,6 +455,8 @@ async def place_call(
         task, principal, reason
     )
 
+    await _refuse_at_call_limit(organization_id)
+
     # The public agent route owns Dograh's one outbound dial path (concurrency
     # slot, quota, provider call). It is reused as-is so platform calls cannot
     # drift from it; the import is local because routes sit above services.
@@ -501,6 +508,36 @@ async def place_call(
             "after about 30 seconds, and again until status is 'completed'."
         ),
     }
+
+
+async def _refuse_at_call_limit(organization_id: int) -> None:
+    """Say why a call cannot start now, in words for the user.
+
+    The dial path enforces the two limits itself, in one step with the slot.
+    This check only gives the refusal a message that the assistant can pass on.
+    """
+    limit = await call_concurrency.get_org_concurrent_limit(organization_id)
+    if await call_concurrency.get_org_active_calls(organization_id) >= limit:
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"This account has {limit} calls in progress, which is the "
+                "most that it can have at the same time. Wait until one of "
+                "them ends, or end one with end_call, then try again. No "
+                "minutes were used."
+            ),
+        )
+    if (
+        FLEET_CONCURRENCY_LIMIT
+        and await call_concurrency.get_fleet_active_calls() >= FLEET_CONCURRENCY_LIMIT
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                "All phone lines of DanaDial are in use at this moment. Tell "
+                "the user, and try again in one minute. No minutes were used."
+            ),
+        )
 
 
 def _answered_by(gathered: dict[str, Any]) -> dict[str, Any]:
