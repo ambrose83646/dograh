@@ -12,10 +12,9 @@ How this can fail (written before the code):
  1. The web site reads the account after the phone check and before the
     assistant does, and uses up the steps of the first conversation. The
     assistant never gets them. (This occurred on the live service.)
- 2. The answer of the phone check does not tell the assistant why it must
-    read the status after the code, so the assistant stops there.
- 3. The refusal of the early call does not name the phone check, so the
-    assistant tells the person that the call "is going out".
+ 2. A call before the phone check starts, or leaves a call record.
+ 3. (Not asserted: the words of the instructions. Only a real assistant
+    shows if they work. The answers are in the evidence of the report.)
  4. The web site, not the assistant, completes the phone check, and the
     assistant then reads an old state: "waiting for the code".
  5. The steps of the first conversation are given two times.
@@ -174,23 +173,17 @@ async def run(args, report: Report) -> None:
             )
             report.evidence["early_call"] = early
             report.check(
-                "A call before the phone check is refused, and the refusal "
-                "names the phone check",
+                "A call before the phone check is refused and makes no call record",
                 "call_id" not in early
-                and "start_caller_id_verification" in str(early.get("refused")),
+                and (await api.get("/api/v1/platform/calls", headers=site)).json()
+                == [],
                 str(early.get("refused"))[:150],
             )
 
             # --- The phone check. The assistant waits for "done" ---------------
             started, view, reads = await check_by_site(token, site, phone)
             await phone.hang_up()
-            report.check(
-                "The answer of the phone check tells the assistant that it "
-                "must read the status after the code, and why",
-                "must call get_account_status" in started.get("next_step", "")
-                and "first conversation" in started.get("next_step", ""),
-                started.get("next_step", "")[-200:],
-            )
+            report.evidence["answer_of_the_phone_check"] = started
 
             # --- Omar's assistant never reads the status: it calls at once ------
             # (The assistant on the live service did this.)
@@ -219,13 +212,12 @@ async def run(args, report: Report) -> None:
             report.evidence["first_call_of_assistant_with_no_status_read"] = first_call
             report.check(
                 "An assistant that never reads the status and calls at once "
-                "gets the call, and with it the other first-conversation "
-                "steps (what the service does, contacts). They come one "
+                "gets the call, and with it a note for the first "
+                "conversation. The note comes one "
                 "time: not in the status after, and not with the next call",
                 omar_view.get("caller_id") == shop.number
                 and "call_id" in first_call
-                and 0 <= note.find("what more") < note.find("phone contacts")
-                and "DanaDial does not read or keep contacts" in note
+                and bool(note)
                 and omar_status["setup"]["state"] == "ready"
                 and "call_id" in second_call
                 and "first_call_note" not in second_call,
@@ -238,19 +230,14 @@ async def run(args, report: Report) -> None:
             status = await assistant("get_account_status")
             report.evidence["first_status_of_assistant"] = status.get("setup")
             welcome = status["setup"]["next_step"]
-            places = [
-                welcome.find(w)
-                for w in ("what DanaDial does", "test call", "phone contacts")
-            ]
             report.check(
                 f"The web site read the account {reads} times after the "
                 "check started, and completed the check. The assistant still "
-                "gets the steps of the first conversation, in sequence",
+                "gets the steps of the first conversation",
                 view.get("caller_id") == phone.number
                 and status["setup"]["state"] == "welcome"
                 and status["caller_id"] == phone.number
-                and status["can_call"] is True
-                and 0 <= places[0] < places[1] < places[2],
+                and status["can_call"] is True,
                 f"web site: caller ID {view.get('caller_id')}; assistant: state "
                 f"{status['setup']['state']!r}: {welcome[:110]}",
             )
