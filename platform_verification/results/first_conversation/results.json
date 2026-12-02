@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "name": "A call before the phone check is refused, and the refusal names the phone check",
+      "passed": true,
+      "detail": "No call was placed: tell the user that. This account has no caller ID yet. Use start_caller_id_verification with a phone number the user owns, then pl"
+    },
+    {
+      "name": "The answer of the phone check tells the assistant that it must read the status after the code, and why",
+      "passed": true,
+      "detail": "_account_status before you answer: it confirms the check, and its `setup.next_step` has the steps for the user's first conversation. Do not tell the user that the setup is complete before you read it."
+    },
+    {
+      "name": "An assistant that never reads the status and calls at once gets the call, and with it the other first-conversation steps (what the service does, contacts). They come one time: not in the status after, and not with the next call",
+      "passed": true,
+      "detail": "first call 339: 'This is the first call of this user with DanaDial. When you give the user the result of th'; status after: 'ready'; second call has the note: False"
+    },
+    {
+      "name": "The web site read the account 5 times after the check started, and completed the check. The assistant still gets the steps of the first conversation, in sequence",
+      "passed": true,
+      "detail": "web site: caller ID +12085050523; assistant: state 'welcome': This is the first conversation of this user with DanaDial. Do these steps in this sequence, and wait for the u"
+    },
+    {
+      "name": "The steps are given one time: the next read of the assistant and the web site show only that the setup is complete",
+      "passed": true,
+      "detail": "assistant: 'ready'; web site: 'ready'"
+    },
+    {
+      "name": "The call that she asked for goes out after the check, shows her number, and reaches the shop",
+      "passed": true,
+      "detail": "call 341: from +12085050523; '[2026-12-02T18:36:00.337+00:00] user: Thank you for calling Bright Bikes. All of our staff are with other cust'"
+    }
+  ],
+  "evidence": {
+    "early_call": {
+      "refused": "No call was placed: tell the user that. This account has no caller ID yet. Use start_caller_id_verification with a phone number the user owns, then place the call."
+    },
+    "first_call_of_assistant_with_no_status_read": {
+      "first_call_note": "This is the first call of this user with DanaDial. When you give the user the result of this call, also do these two steps, one time: 1. Say in one or two sentences what more they can use DanaDial for: you call a business or a person for them, for example to make or change an appointment, to ask about opening hours or a price, or to wait on hold, and they get the result and the transcript from you. 2. Recommend that the user links their phone contacts to you with your own connectors or settings, if you have such a feature. The user can then say \"call Sam\" and you find the number. Say that this is a feature of you, the assistant: DanaDial does not read or keep contacts, and it works without them.",
+      "call_id": 339,
+      "status": "ringing",
+      "to": "+12085050523",
+      "from": "+12088864742",
+      "minutes_remaining": 10.0,
+      "max_minutes_this_call": 10.0,
+      "minutes_note": null,
+      "next_step": "The call is in progress. Call get_call_result with this call_id after about 30 seconds, and again until status is 'completed'."
+    },
+    "first_status_of_assistant": {
+      "state": "welcome",
+      "done": true,
+      "next_step": "This is the first conversation of this user with DanaDial. Do these steps in this sequence, and wait for the user's answer after step 2. 1. If you did not do this in this conversation already: tell the user in two or three sentences what DanaDial does and how to use it: DanaDial gives you a phone. You call a business or a person for the user, for example to make or change an appointment, to ask about opening hours or a price, or to wait on hold. A voice agent with the name \"Dana Dial\" speaks on the call, and the user gets the result and the transcript from you. To use it, the user tells you who to call and what to get done; you do the rest. Say that calls show the user's own number, +12085050523, and that 10 call minutes are ready. 2. Ask the user if they want to place a test call now. If yes, ask who to call and what to say, then use place_call. Do not call the user's own number for the test: a phone that calls itself goes to voicemail. A friend, a second phone, or a business with a real question are good tests. 3. Recommend that the user links their phone contacts to you with your own connectors or settings, if you have such a feature. The user can then say \"call Sam\" and you find the number. Say that this is a feature of you, the assistant: DanaDial does not read or keep contacts, and it works without them. These steps are given one time only."
+    }
+  }
+}

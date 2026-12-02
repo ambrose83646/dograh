@@ -127,8 +127,12 @@ async def start_verification(organization_id: int, phone_number: str) -> dict[st
         "validation_code": code,
         "next_step": (
             f"The phone {phone_number} rings in a few seconds. The person must "
-            f"answer and enter the code {code} on the keypad. Then call "
-            "get_account_status: caller_id shows the number when the check passed."
+            f"answer and enter the code {code} on the keypad. When the user "
+            "says that they entered it, you must call get_account_status "
+            "before you answer: it confirms the check, and its "
+            "`setup.next_step` has the steps for the user's first "
+            "conversation. Do not tell the user that the setup is complete "
+            "before you read it."
         ),
     }
 

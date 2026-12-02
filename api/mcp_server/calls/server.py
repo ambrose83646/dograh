@@ -320,7 +320,9 @@ async def get_account_status() -> dict:
     a phone check: after the user
     entered the code, `caller_id` shows the verified number.
     """
-    status = await calls.get_account_status(await _organization_id())
+    status = await calls.get_account_status(
+        await _organization_id(), for_assistant=True
+    )
     if not _INBOUND:
         for field in _INBOUND_FIELDS:
             status.pop(field, None)
@@ -342,8 +344,9 @@ async def start_caller_id_verification(
     """Verify a phone number the user owns so outbound calls show that number.
 
     The user's phone rings within seconds. Tell the user the returned
-    validation_code first: they must answer and enter it on the keypad. Then
-    call get_account_status to confirm. Needed once, before the first call.
+    validation_code first: they must answer and enter it on the keypad. When
+    the user says that they entered it, call get_account_status and do what
+    `setup.next_step` says. Needed once, before the first call.
     """
     return await caller_id.start_verification(await _organization_id(), phone_number)
 

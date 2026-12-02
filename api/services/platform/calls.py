@@ -142,6 +142,22 @@ def _welcome(account: dict[str, Any], allowance) -> str:
     )
 
 
+# For a user who asked for a call before the first-conversation steps.
+_FIRST_CALL_NOTE = (
+    "This is the first call of this user with DanaDial. When you give the "
+    "user the result of this call, also do these two steps, one time: "
+    "1. Say in one or two sentences what more they can use DanaDial for: "
+    "you call a business or a person for them, for example to make or change "
+    "an appointment, to ask about opening hours or a price, or to wait on "
+    "hold, and they get the result and the transcript from you. "
+    "2. Recommend that the user links their phone contacts to you with your "
+    "own connectors or settings, if you have such a feature. The user can "
+    'then say "call Sam" and you find the number. Say that this is a feature '
+    "of you, the assistant: DanaDial does not read or keep contacts, and it "
+    "works without them."
+)
+
+
 def _setup(account: dict[str, Any], allowance, from_id: int | None) -> dict[str, Any]:
     """Where the user is in the first-run steps, and the one next step.
 
@@ -205,7 +221,14 @@ def _welcome_is_due(account: dict[str, Any], allowance) -> bool:
     return not account.get("welcome_shown_at") and allowance.used_seconds == 0
 
 
-async def get_account_status(organization_id: int) -> dict[str, Any]:
+async def get_account_status(
+    organization_id: int, for_assistant: bool = False
+) -> dict[str, Any]:
+    """The account as the assistant or the web site sees it.
+
+    Only the assistant uses up the steps of the first conversation: the web
+    site reads the same status, and must not take them from the assistant.
+    """
     organization_id, account = await _checked_account(organization_id)
     allowance = await get_allowance_status(organization_id)
     await packs.request_pack_if_low(organization_id, allowance)
@@ -226,7 +249,7 @@ async def get_account_status(organization_id: int) -> dict[str, Any]:
             "the user owns. Outbound calls then show that number."
         )
     setup = _setup(account, allowance, from_id)
-    if setup["state"] == "welcome":
+    if setup["state"] == "welcome" and for_assistant:
         # Given now, so not again. A failure here must not stop the answer.
         try:
             await update_platform_account(
@@ -404,9 +427,9 @@ async def place_call(
         raise HTTPException(
             status_code=409,
             detail=(
-                "This account has no caller ID yet. Use "
-                "start_caller_id_verification with a phone number the user "
-                "owns, then place the call."
+                "No call was placed: tell the user that. This account has no "
+                "caller ID yet. Use start_caller_id_verification with a phone "
+                "number the user owns, then place the call."
             ),
         )
     if phone_number in (account.get("phone_number"), account.get("caller_id")):
@@ -483,7 +506,19 @@ async def place_call(
         api_key_id=api_key_id,
         api_key_created_by=api_key_created_by,
     )
+    first_call_note = None
+    if _welcome_is_due(account, allowance):
+        # The user asked for a call before the first-conversation steps were
+        # read. The call comes first; the rest of the steps go with its result.
+        first_call_note = _FIRST_CALL_NOTE
+        try:
+            await update_platform_account(
+                organization_id, welcome_shown_at=datetime.now(UTC).isoformat()
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"Welcome of account {organization_id} not saved: {exc}")
     return {
+        **({"first_call_note": first_call_note} if first_call_note else {}),
         "call_id": response.workflow_run_id,
         "status": "ringing",
         "to": phone_number,
