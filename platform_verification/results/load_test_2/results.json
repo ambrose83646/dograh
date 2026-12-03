@@ -1,0 +1,438 @@
+{
+ "steps": [
+  {
+   "target": 5,
+   "begin": 1796284581.0425317,
+   "end": 1796284701.1222448,
+   "seconds_until_calls_open": 18,
+   "calls_open_mean": 4.9,
+   "calls_open_min": 4,
+   "calls_sampled": 6,
+   "turns": 38,
+   "reply_p50": 1.48,
+   "reply_p90": 2.14,
+   "reply_max": 2.52,
+   "turns_with_no_reply": 0,
+   "breaks_per_10_s_of_speech": 17.11,
+   "health_p95": 0.030440330505371094,
+   "health_failed": 0,
+   "calls_placed": 7,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 92.9,
+   "api_cpu_percent_max": 114.04,
+   "bad": []
+  },
+  {
+   "target": 7,
+   "begin": 1796284722.094525,
+   "end": 1796284842.1697242,
+   "seconds_until_calls_open": 12,
+   "calls_open_mean": 6.9,
+   "calls_open_min": 5,
+   "calls_sampled": 9,
+   "turns": 62,
+   "reply_p50": 2.06,
+   "reply_p90": 2.98,
+   "reply_max": 4.7,
+   "turns_with_no_reply": 32,
+   "breaks_per_10_s_of_speech": 14.49,
+   "health_p95": 0.07343554496765137,
+   "health_failed": 0,
+   "calls_placed": 4,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 108.4,
+   "api_cpu_percent_max": 137.78,
+   "bad": [
+    "the agent did not answer in 32 of 62 turns"
+   ]
+  }
+ ],
+ "stopped": "bad quality at 7 calls: the agent did not answer in 32 of 62 turns",
+ "calls": [
+  {
+   "call_id": 180,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 134,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 181,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 125,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 182,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 122,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 183,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 133,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 184,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 124,
+   "has_result": true,
+   "agent_turns": 8,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 185,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 69,
+   "has_result": true,
+   "agent_turns": 4,
+   "days_asked": 3,
+   "error": null
+  },
+  {
+   "call_id": 186,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 153,
+   "has_result": true,
+   "agent_turns": 6,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 187,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 150,
+   "has_result": true,
+   "agent_turns": 6,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 188,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 56,
+   "has_result": true,
+   "agent_turns": 3,
+   "days_asked": 2,
+   "error": null
+  },
+  {
+   "call_id": 189,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 148,
+   "has_result": true,
+   "agent_turns": 4,
+   "days_asked": 4,
+   "error": null
+  },
+  {
+   "call_id": 190,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 131,
+   "has_result": true,
+   "agent_turns": 7,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 191,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 124,
+   "has_result": true,
+   "agent_turns": 6,
+   "days_asked": 3,
+   "error": null
+  },
+  {
+   "call_id": 192,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 71,
+   "has_result": true,
+   "agent_turns": 3,
+   "days_asked": 2,
+   "error": null
+  },
+  {
+   "call_id": 193,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 80,
+   "has_result": true,
+   "agent_turns": 1,
+   "days_asked": 1,
+   "error": null
+  },
+  {
+   "call_id": 194,
+   "status": "completed",
+   "disposition": "failed",
+   "duration_seconds": 0,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 195,
+   "status": "completed",
+   "disposition": "failed",
+   "duration_seconds": 0,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 196,
+   "status": "completed",
+   "disposition": "failed",
+   "duration_seconds": 0,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  }
+ ],
+ "placed": [
+  {
+   "call_id": 180,
+   "seconds": 3.51,
+   "at": 0.6
+  },
+  {
+   "call_id": 181,
+   "seconds": 2.93,
+   "at": 1.6
+  },
+  {
+   "call_id": 182,
+   "seconds": 2.71,
+   "at": 2.6
+  },
+  {
+   "call_id": 183,
+   "seconds": 2.52,
+   "at": 3.6
+  },
+  {
+   "call_id": 184,
+   "seconds": 2.61,
+   "at": 4.6
+  },
+  {
+   "call_id": 185,
+   "seconds": 2.73,
+   "at": 133.7
+  },
+  {
+   "call_id": 186,
+   "seconds": 2.84,
+   "at": 137.7
+  },
+  {
+   "call_id": 187,
+   "seconds": 2.86,
+   "at": 141.7
+  },
+  {
+   "call_id": 188,
+   "seconds": 2.92,
+   "at": 142.7
+  },
+  {
+   "call_id": 189,
+   "seconds": 2.85,
+   "at": 143.7
+  },
+  {
+   "call_id": 190,
+   "seconds": 3.45,
+   "at": 147.7
+  },
+  {
+   "call_id": 191,
+   "seconds": 4.64,
+   "at": 148.7
+  },
+  {
+   "call_id": 192,
+   "seconds": 3.22,
+   "at": 207.7
+  },
+  {
+   "call_id": 193,
+   "seconds": 3.74,
+   "at": 208.7
+  },
+  {
+   "call_id": 194,
+   "seconds": 6.26,
+   "at": 286.8
+  },
+  {
+   "call_id": 195,
+   "seconds": 5.84,
+   "at": 287.8
+  },
+  {
+   "call_id": 196,
+   "seconds": 5.85,
+   "at": 288.8
+  }
+ ],
+ "server": [
+  [
+   1796284564.4849846,
+   "11.35%_542.3MiB / 3.824GiB"
+  ],
+  [
+   1796284573.9719102,
+   "84.29%_594.6MiB / 3.824GiB"
+  ],
+  [
+   1796284583.4696293,
+   "86.47%_626.9MiB / 3.824GiB"
+  ],
+  [
+   1796284592.9574535,
+   "114.04%_630.2MiB / 3.824GiB"
+  ],
+  [
+   1796284602.4363096,
+   "101.41%_632.8MiB / 3.824GiB"
+  ],
+  [
+   1796284611.9058933,
+   "87.79%_635.2MiB / 3.824GiB"
+  ],
+  [
+   1796284621.409238,
+   "97.13%_637.9MiB / 3.824GiB"
+  ],
+  [
+   1796284631.471673,
+   "97.50%_642.1MiB / 3.824GiB"
+  ],
+  [
+   1796284640.9630542,
+   "91.66%_645MiB / 3.824GiB"
+  ],
+  [
+   1796284650.4374647,
+   "94.09%_647.5MiB / 3.824GiB"
+  ],
+  [
+   1796284659.9421053,
+   "88.33%_649.9MiB / 3.824GiB"
+  ],
+  [
+   1796284669.4512267,
+   "91.52%_652.4MiB / 3.824GiB"
+  ],
+  [
+   1796284678.984859,
+   "90.86%_654.8MiB / 3.824GiB"
+  ],
+  [
+   1796284688.4913633,
+   "98.30%_657.2MiB / 3.824GiB"
+  ],
+  [
+   1796284698.5341847,
+   "68.08%_661.2MiB / 3.824GiB"
+  ],
+  [
+   1796284708.0143275,
+   "61.90%_694.9MiB / 3.824GiB"
+  ],
+  [
+   1796284717.5040712,
+   "112.41%_736.9MiB / 3.824GiB"
+  ],
+  [
+   1796284727.0117497,
+   "107.45%_755.1MiB / 3.824GiB"
+  ],
+  [
+   1796284736.4937978,
+   "109.12%_760MiB / 3.824GiB"
+  ],
+  [
+   1796284746.0428836,
+   "137.78%_763.8MiB / 3.824GiB"
+  ],
+  [
+   1796284755.5756345,
+   "98.26%_768.3MiB / 3.824GiB"
+  ],
+  [
+   1796284765.589881,
+   "103.51%_773.9MiB / 3.824GiB"
+  ],
+  [
+   1796284775.068911,
+   "104.04%_777.3MiB / 3.824GiB"
+  ],
+  [
+   1796284785.3108919,
+   "105.97%_803.3MiB / 3.824GiB"
+  ],
+  [
+   1796284794.797872,
+   "108.86%_807.9MiB / 3.824GiB"
+  ],
+  [
+   1796284804.3732715,
+   "105.91%_811.2MiB / 3.824GiB"
+  ],
+  [
+   1796284814.6800735,
+   "101.79%_818.2MiB / 3.824GiB"
+  ],
+  [
+   1796284824.2226243,
+   "108.60%_822.2MiB / 3.824GiB"
+  ],
+  [
+   1796284834.540934,
+   "109.75%_826.2MiB / 3.824GiB"
+  ],
+  [
+   1796284844.188586,
+   "87.99%_830.1MiB / 3.824GiB"
+  ],
+  [
+   1796284853.7315784,
+   "110.94%_834.2MiB / 3.824GiB"
+  ]
+ ]
+}
