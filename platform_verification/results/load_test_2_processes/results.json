@@ -1,0 +1,943 @@
+{
+ "steps": [
+  {
+   "target": 5,
+   "begin": 1796323777.8716714,
+   "end": 1796323897.9520988,
+   "seconds_until_calls_open": 18,
+   "calls_open_mean": 5,
+   "calls_open_min": 5,
+   "calls_sampled": 5,
+   "turns": 37,
+   "reply_p50": 1.52,
+   "reply_p90": 2.12,
+   "reply_max": 2.84,
+   "turns_with_no_reply": 1,
+   "breaks_per_10_s_of_speech": 16.67,
+   "health_p95": 0.03320193290710449,
+   "health_failed": 0,
+   "calls_placed": 5,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 125.6,
+   "api_cpu_percent_max": 187.34,
+   "bad": []
+  },
+  {
+   "target": 7,
+   "begin": 1796323927.104127,
+   "end": 1796324047.1620367,
+   "seconds_until_calls_open": 20,
+   "calls_open_mean": 6.9,
+   "calls_open_min": 4,
+   "calls_sampled": 7,
+   "turns": 52,
+   "reply_p50": 1.5,
+   "reply_p90": 1.92,
+   "reply_max": 2.68,
+   "turns_with_no_reply": 0,
+   "breaks_per_10_s_of_speech": 17.33,
+   "health_p95": 0.04120635986328125,
+   "health_failed": 0,
+   "calls_placed": 8,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 159.7,
+   "api_cpu_percent_max": 176.73,
+   "bad": []
+  },
+  {
+   "target": 9,
+   "begin": 1796324080.2314088,
+   "end": 1796324200.3152723,
+   "seconds_until_calls_open": 22,
+   "calls_open_mean": 8.9,
+   "calls_open_min": 7,
+   "calls_sampled": 11,
+   "turns": 68,
+   "reply_p50": 1.66,
+   "reply_p90": 2.54,
+   "reply_max": 4.56,
+   "turns_with_no_reply": 2,
+   "breaks_per_10_s_of_speech": 17.32,
+   "health_p95": 0.04471778869628906,
+   "health_failed": 0,
+   "calls_placed": 7,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 173.2,
+   "api_cpu_percent_max": 185.31,
+   "bad": []
+  },
+  {
+   "target": 11,
+   "begin": 1796324228.4180572,
+   "end": 1796324348.4826436,
+   "seconds_until_calls_open": 16,
+   "calls_open_mean": 10.7,
+   "calls_open_min": 9,
+   "calls_sampled": 14,
+   "turns": 75,
+   "reply_p50": 1.82,
+   "reply_p90": 4.02,
+   "reply_max": 4.66,
+   "turns_with_no_reply": 21,
+   "breaks_per_10_s_of_speech": 17.38,
+   "health_p95": 0.06132769584655762,
+   "health_failed": 0,
+   "calls_placed": 10,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 177.6,
+   "api_cpu_percent_max": 187.48,
+   "bad": [
+    "1 turn in 10 waits more than 4.02 s for the agent (limit 4.0 s)",
+    "the agent did not answer in 21 of 75 turns"
+   ]
+  }
+ ],
+ "stopped": "bad quality at 11 calls: 1 turn in 10 waits more than 4.02 s for the agent (limit 4.0 s); the agent did not answer in 21 of 75 turns",
+ "calls": [
+  {
+   "call_id": 216,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 141,
+   "has_result": true,
+   "agent_turns": 10,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 217,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 138,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 218,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 140,
+   "has_result": true,
+   "agent_turns": 8,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 219,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 152,
+   "has_result": true,
+   "agent_turns": 10,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 220,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 142,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 221,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 136,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 222,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 157,
+   "has_result": true,
+   "agent_turns": 11,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 223,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 128,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 224,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 123,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 225,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 125,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 226,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 126,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 227,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 129,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 228,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 128,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 229,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 161,
+   "has_result": true,
+   "agent_turns": 10,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 230,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 143,
+   "has_result": true,
+   "agent_turns": 10,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 231,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 159,
+   "has_result": true,
+   "agent_turns": 10,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 232,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 128,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 233,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 149,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 234,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 148,
+   "has_result": true,
+   "agent_turns": 10,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 235,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 130,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 236,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 131,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 237,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 179,
+   "has_result": true,
+   "agent_turns": 7,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 238,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 159,
+   "has_result": true,
+   "agent_turns": 10,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 239,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 70,
+   "has_result": true,
+   "agent_turns": 4,
+   "days_asked": 3,
+   "error": null
+  },
+  {
+   "call_id": 240,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 129,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 241,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 145,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 242,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 147,
+   "has_result": true,
+   "agent_turns": 8,
+   "days_asked": 6,
+   "error": null
+  },
+  {
+   "call_id": 243,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 143,
+   "has_result": true,
+   "agent_turns": 8,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 244,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 133,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 245,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 130,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 246,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 46,
+   "has_result": true,
+   "agent_turns": 2,
+   "days_asked": 1,
+   "error": null
+  },
+  {
+   "call_id": 247,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 127,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 248,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 82,
+   "has_result": true,
+   "agent_turns": 5,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 249,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 29,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 250,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 34,
+   "has_result": true,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 251,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 15,
+   "has_result": true,
+   "agent_turns": 1,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 252,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 5,
+   "has_result": true,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 253,
+   "status": "completed",
+   "disposition": "failed",
+   "duration_seconds": 0,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 254,
+   "status": "completed",
+   "disposition": "failed",
+   "duration_seconds": 0,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  }
+ ],
+ "placed": [
+  {
+   "call_id": 216,
+   "seconds": 4.03,
+   "at": 0.5
+  },
+  {
+   "call_id": 217,
+   "seconds": 3.46,
+   "at": 1.5
+  },
+  {
+   "call_id": 218,
+   "seconds": 4.24,
+   "at": 2.5
+  },
+  {
+   "call_id": 219,
+   "seconds": 3.55,
+   "at": 3.5
+  },
+  {
+   "call_id": 220,
+   "seconds": 2.46,
+   "at": 5.5
+  },
+  {
+   "call_id": 221,
+   "seconds": 2.92,
+   "at": 145.6
+  },
+  {
+   "call_id": 222,
+   "seconds": 3.03,
+   "at": 148.6
+  },
+  {
+   "call_id": 223,
+   "seconds": 3.0,
+   "at": 149.6
+  },
+  {
+   "call_id": 224,
+   "seconds": 3.4,
+   "at": 150.6
+  },
+  {
+   "call_id": 225,
+   "seconds": 3.05,
+   "at": 153.6
+  },
+  {
+   "call_id": 226,
+   "seconds": 3.47,
+   "at": 158.6
+  },
+  {
+   "call_id": 227,
+   "seconds": 3.0,
+   "at": 162.7
+  },
+  {
+   "call_id": 228,
+   "seconds": 3.09,
+   "at": 285.8
+  },
+  {
+   "call_id": 229,
+   "seconds": 3.03,
+   "at": 286.8
+  },
+  {
+   "call_id": 230,
+   "seconds": 3.16,
+   "at": 287.8
+  },
+  {
+   "call_id": 231,
+   "seconds": 3.2,
+   "at": 290.8
+  },
+  {
+   "call_id": 232,
+   "seconds": 2.33,
+   "at": 291.8
+  },
+  {
+   "call_id": 233,
+   "seconds": 3.27,
+   "at": 298.8
+  },
+  {
+   "call_id": 234,
+   "seconds": 2.46,
+   "at": 299.8
+  },
+  {
+   "call_id": 235,
+   "seconds": 3.71,
+   "at": 300.8
+  },
+  {
+   "call_id": 236,
+   "seconds": 4.39,
+   "at": 310.8
+  },
+  {
+   "call_id": 237,
+   "seconds": 2.84,
+   "at": 423.0
+  },
+  {
+   "call_id": 238,
+   "seconds": 3.82,
+   "at": 427.0
+  },
+  {
+   "call_id": 239,
+   "seconds": 3.76,
+   "at": 439.0
+  },
+  {
+   "call_id": 240,
+   "seconds": 4.21,
+   "at": 440.0
+  },
+  {
+   "call_id": 241,
+   "seconds": 3.15,
+   "at": 452.0
+  },
+  {
+   "call_id": 242,
+   "seconds": 3.29,
+   "at": 454.0
+  },
+  {
+   "call_id": 243,
+   "seconds": 4.57,
+   "at": 455.0
+  },
+  {
+   "call_id": 244,
+   "seconds": 3.84,
+   "at": 456.0
+  },
+  {
+   "call_id": 245,
+   "seconds": 5.14,
+   "at": 460.0
+  },
+  {
+   "call_id": 246,
+   "seconds": 3.02,
+   "at": 464.0
+  },
+  {
+   "call_id": 247,
+   "seconds": 4.65,
+   "at": 465.0
+  },
+  {
+   "call_id": 248,
+   "seconds": 3.77,
+   "at": 518.1
+  },
+  {
+   "call_id": 249,
+   "seconds": 5.94,
+   "at": 519.1
+  },
+  {
+   "call_id": 250,
+   "seconds": 6.58,
+   "at": 563.1
+  },
+  {
+   "call_id": 251,
+   "seconds": 6.11,
+   "at": 580.1
+  },
+  {
+   "call_id": 252,
+   "seconds": 6.9,
+   "at": 592.1
+  },
+  {
+   "call_id": 253,
+   "seconds": 3.28,
+   "at": 600.2
+  },
+  {
+   "call_id": 254,
+   "seconds": 3.09,
+   "at": 601.2
+  }
+ ],
+ "server": [
+  [
+   1796323761.3233774,
+   "7.38%_849.9MiB / 3.824GiB"
+  ],
+  [
+   1796323770.859559,
+   "86.77%_907.5MiB / 3.824GiB"
+  ],
+  [
+   1796323780.3708937,
+   "101.93%_939.8MiB / 3.824GiB"
+  ],
+  [
+   1796323789.8634374,
+   "102.40%_942.8MiB / 3.824GiB"
+  ],
+  [
+   1796323799.3893397,
+   "94.63%_945.8MiB / 3.824GiB"
+  ],
+  [
+   1796323808.964576,
+   "113.64%_947.9MiB / 3.824GiB"
+  ],
+  [
+   1796323819.3116672,
+   "187.34%_952.8MiB / 3.824GiB"
+  ],
+  [
+   1796323828.8940654,
+   "127.68%_957.3MiB / 3.824GiB"
+  ],
+  [
+   1796323838.4490073,
+   "119.92%_960.5MiB / 3.824GiB"
+  ],
+  [
+   1796323848.0030668,
+   "141.77%_962.9MiB / 3.824GiB"
+  ],
+  [
+   1796323857.602414,
+   "131.66%_965.3MiB / 3.824GiB"
+  ],
+  [
+   1796323867.1329606,
+   "122.85%_967.2MiB / 3.824GiB"
+  ],
+  [
+   1796323876.687335,
+   "131.50%_969.5MiB / 3.824GiB"
+  ],
+  [
+   1796323886.2995577,
+   "133.78%_972.1MiB / 3.824GiB"
+  ],
+  [
+   1796323895.9407313,
+   "123.28%_974.5MiB / 3.824GiB"
+  ],
+  [
+   1796323905.5273893,
+   "158.85%_990MiB / 3.824GiB"
+  ],
+  [
+   1796323915.1338763,
+   "136.52%_1.005GiB / 3.824GiB"
+  ],
+  [
+   1796323924.6936224,
+   "147.94%_1.029GiB / 3.824GiB"
+  ],
+  [
+   1796323934.2938983,
+   "157.19%_1.045GiB / 3.824GiB"
+  ],
+  [
+   1796323943.9113894,
+   "160.95%_1.048GiB / 3.824GiB"
+  ],
+  [
+   1796323953.5283964,
+   "171.91%_1.053GiB / 3.824GiB"
+  ],
+  [
+   1796323963.141415,
+   "161.06%_1.057GiB / 3.824GiB"
+  ],
+  [
+   1796323972.767406,
+   "176.73%_1.074GiB / 3.824GiB"
+  ],
+  [
+   1796323982.335069,
+   "149.55%_1.066GiB / 3.824GiB"
+  ],
+  [
+   1796323991.9296718,
+   "168.13%_1.069GiB / 3.824GiB"
+  ],
+  [
+   1796324001.5296063,
+   "166.58%_1.073GiB / 3.824GiB"
+  ],
+  [
+   1796324011.0697029,
+   "148.04%_1.076GiB / 3.824GiB"
+  ],
+  [
+   1796324021.6413167,
+   "150.97%_1.08GiB / 3.824GiB"
+  ],
+  [
+   1796324031.193716,
+   "139.24%_1.083GiB / 3.824GiB"
+  ],
+  [
+   1796324040.7826936,
+   "166.41%_1.087GiB / 3.824GiB"
+  ],
+  [
+   1796324050.2727225,
+   "116.77%_1.097GiB / 3.824GiB"
+  ],
+  [
+   1796324059.78957,
+   "139.98%_1.115GiB / 3.824GiB"
+  ],
+  [
+   1796324069.4267335,
+   "185.53%_1.144GiB / 3.824GiB"
+  ],
+  [
+   1796324079.0223882,
+   "186.63%_1.174GiB / 3.824GiB"
+  ],
+  [
+   1796324088.5733466,
+   "169.24%_1.179GiB / 3.824GiB"
+  ],
+  [
+   1796324098.1375947,
+   "171.64%_1.185GiB / 3.824GiB"
+  ],
+  [
+   1796324107.7465155,
+   "162.14%_1.19GiB / 3.824GiB"
+  ],
+  [
+   1796324117.3483856,
+   "185.31%_1.196GiB / 3.824GiB"
+  ],
+  [
+   1796324126.9146202,
+   "161.01%_1.202GiB / 3.824GiB"
+  ],
+  [
+   1796324136.5211759,
+   "184.41%_1.207GiB / 3.824GiB"
+  ],
+  [
+   1796324146.0314867,
+   "183.06%_1.211GiB / 3.824GiB"
+  ],
+  [
+   1796324155.5820146,
+   "173.14%_1.216GiB / 3.824GiB"
+  ],
+  [
+   1796324165.1248682,
+   "162.89%_1.22GiB / 3.824GiB"
+  ],
+  [
+   1796324174.7197073,
+   "170.65%_1.225GiB / 3.824GiB"
+  ],
+  [
+   1796324184.2919617,
+   "172.52%_1.228GiB / 3.824GiB"
+  ],
+  [
+   1796324193.8507807,
+   "181.92%_1.255GiB / 3.824GiB"
+  ],
+  [
+   1796324203.3995042,
+   "164.78%_1.264GiB / 3.824GiB"
+  ],
+  [
+   1796324212.9578347,
+   "159.53%_1.285GiB / 3.824GiB"
+  ],
+  [
+   1796324222.5767233,
+   "145.68%_1.326GiB / 3.824GiB"
+  ],
+  [
+   1796324232.1693447,
+   "181.03%_1.369GiB / 3.824GiB"
+  ],
+  [
+   1796324241.7633915,
+   "176.39%_1.39GiB / 3.824GiB"
+  ],
+  [
+   1796324251.345634,
+   "174.17%_1.407GiB / 3.824GiB"
+  ],
+  [
+   1796324260.9141524,
+   "187.48%_1.404GiB / 3.824GiB"
+  ],
+  [
+   1796324270.6682575,
+   "182.98%_1.41GiB / 3.824GiB"
+  ],
+  [
+   1796324280.2467306,
+   "157.79%_1.416GiB / 3.824GiB"
+  ],
+  [
+   1796324289.8308496,
+   "167.65%_1.446GiB / 3.824GiB"
+  ],
+  [
+   1796324299.3689554,
+   "181.76%_1.451GiB / 3.824GiB"
+  ],
+  [
+   1796324308.9523797,
+   "187.32%_1.458GiB / 3.824GiB"
+  ],
+  [
+   1796324318.5593524,
+   "177.19%_1.463GiB / 3.824GiB"
+  ],
+  [
+   1796324328.127422,
+   "182.07%_1.467GiB / 3.824GiB"
+  ],
+  [
+   1796324337.7309456,
+   "180.44%_1.482GiB / 3.824GiB"
+  ],
+  [
+   1796324347.3070579,
+   "173.00%_1.484GiB / 3.824GiB"
+  ],
+  [
+   1796324356.9116733,
+   "185.90%_1.498GiB / 3.824GiB"
+  ]
+ ]
+}
