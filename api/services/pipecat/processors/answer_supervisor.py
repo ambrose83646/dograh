@@ -82,6 +82,9 @@ class AnswerSupervisor(FrameProcessor):
         self._context = context
         self._classify = classify
         self._gate = AnswerContextGate()
+        # The first message that said to wait, and a callback when it comes.
+        self.wait_message_text: str | None = None
+        self.on_wait_message: Callable[[], None] | None = None
         self._armed_at: float | None = None
         self.opening_deadline = OpeningDeadline()
         self._onset: float | None = None
@@ -422,6 +425,12 @@ class AnswerSupervisor(FrameProcessor):
         if epoch != self._epoch or self._committed or self._closed:
             return
         if subtype == MachineSubtype.SCREENING_WAIT:
+            # The words are deleted from the agent's context below. Keep the
+            # first message for the agent that takes the call after the wait.
+            if self.wait_message_text is None:
+                self.wait_message_text = text
+                if self.on_wait_message is not None:
+                    self.on_wait_message()
             if self._opening_started and not self._screening:
                 self._publish(
                     AnswerVerdict(
@@ -457,7 +466,11 @@ class AnswerSupervisor(FrameProcessor):
             ),
             MachineSubtype.NO_MESSAGE: AnswerAction.DROP,
             MachineSubtype.SCREENER: AnswerAction.SCREEN_THEN_REARM,
-            MachineSubtype.IVR: AnswerAction.DROP,
+            MachineSubtype.IVR: (
+                AnswerAction.RELEASE
+                if self.config.ivr_action == "continue"
+                else AnswerAction.DROP
+            ),
             MachineSubtype.CONVERSATION: AnswerAction.RELEASE,
             MachineSubtype.UNKNOWN: AnswerAction.RELEASE,
         }
@@ -606,7 +619,12 @@ class AnswerSupervisor(FrameProcessor):
         if self._verdict is not None:
             return
         self._publish(
-            AnswerVerdict(AnswerAction.DROP, "screening_timeout"),
+            AnswerVerdict(
+                AnswerAction.RELEASE
+                if self.config.screening_timeout_action == "continue"
+                else AnswerAction.DROP,
+                "screening_timeout",
+            ),
             strategy="screening_timeout",
             screening_wait_ms=self.config.screening_wait_ms,
         )

@@ -1,0 +1,757 @@
+{
+ "steps": [
+  {
+   "target": 5,
+   "begin": 1796198518.7223706,
+   "end": 1796198698.8343623,
+   "seconds_until_calls_open": 10,
+   "calls_open_mean": 4.8,
+   "calls_open_min": 2,
+   "calls_sampled": 10,
+   "turns": 52,
+   "reply_p50": 1.44,
+   "reply_p90": 2.14,
+   "reply_max": 3.5,
+   "turns_with_no_reply": 0,
+   "breaks_per_10_s_of_speech": 18.73,
+   "health_p95": 0.031035423278808594,
+   "health_failed": 0,
+   "calls_placed": 10,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 93.7,
+   "api_cpu_percent_max": 109.91,
+   "bad": []
+  },
+  {
+   "target": 10,
+   "begin": 1796198725.0188189,
+   "end": 1796198905.0935762,
+   "seconds_until_calls_open": 14,
+   "calls_open_mean": 8.8,
+   "calls_open_min": 3,
+   "calls_sampled": 14,
+   "turns": 79,
+   "reply_p50": 2.76,
+   "reply_p90": 3.54,
+   "reply_max": 3.54,
+   "turns_with_no_reply": 75,
+   "breaks_per_10_s_of_speech": 18.52,
+   "health_p95": 0.11546492576599121,
+   "health_failed": 0,
+   "calls_placed": 23,
+   "calls_refused": 0,
+   "refusals": [],
+   "api_cpu_percent_mean": 105.3,
+   "api_cpu_percent_max": 117.69,
+   "bad": [
+    "the usual wait for the agent is 2.76 s, 1.44 s at the start",
+    "the agent did not answer in 75 of 79 turns"
+   ]
+  }
+ ],
+ "stopped": "bad quality at 10 calls: the usual wait for the agent is 2.76 s, 1.44 s at the start; the agent did not answer in 75 of 79 turns",
+ "calls": [
+  {
+   "call_id": 135,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 126,
+   "has_result": true,
+   "agent_turns": 8,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 136,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 127,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 137,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 137,
+   "has_result": true,
+   "agent_turns": 9,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 138,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 124,
+   "has_result": true,
+   "agent_turns": 8,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 139,
+   "status": "completed",
+   "disposition": "end_call",
+   "duration_seconds": 126,
+   "has_result": true,
+   "agent_turns": 8,
+   "days_asked": 7,
+   "error": null
+  },
+  {
+   "call_id": 140,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 116,
+   "has_result": true,
+   "agent_turns": 6,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 141,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 115,
+   "has_result": true,
+   "agent_turns": 6,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 142,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 117,
+   "has_result": true,
+   "agent_turns": 6,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 143,
+   "status": "completed",
+   "disposition": "user_idle_max_duration_exceeded",
+   "duration_seconds": 120,
+   "has_result": true,
+   "agent_turns": 6,
+   "days_asked": 5,
+   "error": null
+  },
+  {
+   "call_id": 144,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 273,
+   "has_result": true,
+   "agent_turns": 4,
+   "days_asked": 4,
+   "error": null
+  },
+  {
+   "call_id": 145,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 46,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 146,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 46,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 147,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 45,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 148,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 42,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 149,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 39,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 150,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 157,
+   "has_result": true,
+   "agent_turns": 1,
+   "days_asked": 1,
+   "error": null
+  },
+  {
+   "call_id": 151,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 156,
+   "has_result": true,
+   "agent_turns": 1,
+   "days_asked": 1,
+   "error": null
+  },
+  {
+   "call_id": 152,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 45,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 153,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 46,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 154,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 49,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 155,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 48,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 156,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 48,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 157,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 49,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 158,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 48,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 159,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 47,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 160,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 48,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 161,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 48,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 162,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 49,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 163,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 52,
+   "has_result": false,
+   "agent_turns": 1,
+   "days_asked": 1,
+   "error": null
+  },
+  {
+   "call_id": 164,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 52,
+   "has_result": false,
+   "agent_turns": 1,
+   "days_asked": 1,
+   "error": null
+  },
+  {
+   "call_id": 165,
+   "status": "completed",
+   "disposition": "machine_timeout",
+   "duration_seconds": 48,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 166,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 19,
+   "has_result": true,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 167,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 13,
+   "has_result": true,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 168,
+   "status": "completed",
+   "disposition": "user_hangup",
+   "duration_seconds": 1,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  },
+  {
+   "call_id": 169,
+   "status": "completed",
+   "disposition": null,
+   "duration_seconds": 0,
+   "has_result": false,
+   "agent_turns": 0,
+   "days_asked": 0,
+   "error": null
+  }
+ ],
+ "placed": [
+  {
+   "call_id": 135,
+   "seconds": 3.58,
+   "at": 0.5
+  },
+  {
+   "call_id": 136,
+   "seconds": 3.34,
+   "at": 1.5
+  },
+  {
+   "call_id": 137,
+   "seconds": 4.06,
+   "at": 2.5
+  },
+  {
+   "call_id": 138,
+   "seconds": 3.28,
+   "at": 3.5
+  },
+  {
+   "call_id": 139,
+   "seconds": 2.98,
+   "at": 4.5
+  },
+  {
+   "call_id": 140,
+   "seconds": 3.07,
+   "at": 133.6
+  },
+  {
+   "call_id": 141,
+   "seconds": 3.01,
+   "at": 134.6
+  },
+  {
+   "call_id": 142,
+   "seconds": 2.81,
+   "at": 135.6
+  },
+  {
+   "call_id": 143,
+   "seconds": 2.89,
+   "at": 137.6
+  },
+  {
+   "call_id": 144,
+   "seconds": 2.92,
+   "at": 145.7
+  },
+  {
+   "call_id": 145,
+   "seconds": 6.27,
+   "at": 203.7
+  },
+  {
+   "call_id": 146,
+   "seconds": 6.93,
+   "at": 204.7
+  },
+  {
+   "call_id": 147,
+   "seconds": 6.62,
+   "at": 205.7
+  },
+  {
+   "call_id": 148,
+   "seconds": 8.57,
+   "at": 206.7
+  },
+  {
+   "call_id": 149,
+   "seconds": 10.74,
+   "at": 210.7
+  },
+  {
+   "call_id": 150,
+   "seconds": 6.42,
+   "at": 257.8
+  },
+  {
+   "call_id": 151,
+   "seconds": 6.38,
+   "at": 258.8
+  },
+  {
+   "call_id": 152,
+   "seconds": 5.86,
+   "at": 259.8
+  },
+  {
+   "call_id": 153,
+   "seconds": 4.61,
+   "at": 265.8
+  },
+  {
+   "call_id": 154,
+   "seconds": 4.45,
+   "at": 266.8
+  },
+  {
+   "call_id": 155,
+   "seconds": 5.72,
+   "at": 267.8
+  },
+  {
+   "call_id": 156,
+   "seconds": 6.2,
+   "at": 268.8
+  },
+  {
+   "call_id": 157,
+   "seconds": 8.56,
+   "at": 270.8
+  },
+  {
+   "call_id": 158,
+   "seconds": 8.95,
+   "at": 271.8
+  },
+  {
+   "call_id": 159,
+   "seconds": 10.15,
+   "at": 318.9
+  },
+  {
+   "call_id": 160,
+   "seconds": 8.76,
+   "at": 323.9
+  },
+  {
+   "call_id": 161,
+   "seconds": 10.91,
+   "at": 331.9
+  },
+  {
+   "call_id": 162,
+   "seconds": 10.97,
+   "at": 332.9
+  },
+  {
+   "call_id": 163,
+   "seconds": 9.98,
+   "at": 335.9
+  },
+  {
+   "call_id": 164,
+   "seconds": 10.27,
+   "at": 339.9
+  },
+  {
+   "call_id": 165,
+   "seconds": 12.48,
+   "at": 342.9
+  },
+  {
+   "call_id": 166,
+   "seconds": 11.02,
+   "at": 380.9
+  },
+  {
+   "call_id": 167,
+   "seconds": 10.16,
+   "at": 388.9
+  },
+  {
+   "call_id": 168,
+   "seconds": 10.42,
+   "at": 397.9
+  },
+  {
+   "call_id": 169,
+   "seconds": 9.96,
+   "at": 401.9
+  }
+ ],
+ "server": [
+  [
+   1796198510.1891198,
+   "6.51%_537MiB / 3.824GiB"
+  ],
+  [
+   1796198519.6904967,
+   "109.91%_618.8MiB / 3.824GiB"
+  ],
+  [
+   1796198529.1947803,
+   "95.27%_623.3MiB / 3.824GiB"
+  ],
+  [
+   1796198538.6910853,
+   "104.90%_626.4MiB / 3.824GiB"
+  ],
+  [
+   1796198548.1767642,
+   "99.69%_628.9MiB / 3.824GiB"
+  ],
+  [
+   1796198557.6822827,
+   "99.36%_631.8MiB / 3.824GiB"
+  ],
+  [
+   1796198567.1913707,
+   "101.13%_633.9MiB / 3.824GiB"
+  ],
+  [
+   1796198577.1203084,
+   "90.70%_638.4MiB / 3.824GiB"
+  ],
+  [
+   1796198586.6087477,
+   "98.59%_641MiB / 3.824GiB"
+  ],
+  [
+   1796198596.1006804,
+   "90.76%_643.7MiB / 3.824GiB"
+  ],
+  [
+   1796198605.5855815,
+   "100.09%_645.6MiB / 3.824GiB"
+  ],
+  [
+   1796198615.0809767,
+   "90.81%_648.2MiB / 3.824GiB"
+  ],
+  [
+   1796198624.5787888,
+   "87.81%_650.1MiB / 3.824GiB"
+  ],
+  [
+   1796198634.0898974,
+   "97.89%_652.9MiB / 3.824GiB"
+  ],
+  [
+   1796198644.215349,
+   "41.47%_667.4MiB / 3.824GiB"
+  ],
+  [
+   1796198653.715959,
+   "93.99%_719MiB / 3.824GiB"
+  ],
+  [
+   1796198663.2153757,
+   "89.27%_733.2MiB / 3.824GiB"
+  ],
+  [
+   1796198672.7121103,
+   "96.14%_736.5MiB / 3.824GiB"
+  ],
+  [
+   1796198682.2347915,
+   "97.25%_739.2MiB / 3.824GiB"
+  ],
+  [
+   1796198691.7150881,
+   "95.62%_745MiB / 3.824GiB"
+  ],
+  [
+   1796198701.2083507,
+   "94.14%_743.9MiB / 3.824GiB"
+  ],
+  [
+   1796198711.2124531,
+   "107.02%_748.1MiB / 3.824GiB"
+  ],
+  [
+   1796198720.7368171,
+   "103.65%_754MiB / 3.824GiB"
+  ],
+  [
+   1796198730.2213817,
+   "104.73%_800MiB / 3.824GiB"
+  ],
+  [
+   1796198740.426579,
+   "85.86%_836.2MiB / 3.824GiB"
+  ],
+  [
+   1796198749.985918,
+   "109.47%_844.6MiB / 3.824GiB"
+  ],
+  [
+   1796198759.5013964,
+   "107.92%_847.6MiB / 3.824GiB"
+  ],
+  [
+   1796198769.0208793,
+   "117.69%_852.1MiB / 3.824GiB"
+  ],
+  [
+   1796198779.3395488,
+   "108.19%_872.1MiB / 3.824GiB"
+  ],
+  [
+   1796198788.8486226,
+   "99.06%_925.4MiB / 3.824GiB"
+  ],
+  [
+   1796198798.332166,
+   "100.40%_967.6MiB / 3.824GiB"
+  ],
+  [
+   1796198807.849803,
+   "106.38%_967.6MiB / 3.824GiB"
+  ],
+  [
+   1796198817.3353152,
+   "104.60%_968MiB / 3.824GiB"
+  ],
+  [
+   1796198826.8440747,
+   "104.26%_968.8MiB / 3.824GiB"
+  ],
+  [
+   1796198836.386026,
+   "100.50%_969.6MiB / 3.824GiB"
+  ],
+  [
+   1796198846.8263977,
+   "109.68%_969.7MiB / 3.824GiB"
+  ],
+  [
+   1796198856.30981,
+   "108.65%_968.5MiB / 3.824GiB"
+  ],
+  [
+   1796198865.8551314,
+   "106.60%_969.5MiB / 3.824GiB"
+  ],
+  [
+   1796198875.3498652,
+   "106.30%_972.7MiB / 3.824GiB"
+  ],
+  [
+   1796198884.8543563,
+   "106.39%_974.4MiB / 3.824GiB"
+  ],
+  [
+   1796198894.3874428,
+   "108.64%_975.8MiB / 3.824GiB"
+  ],
+  [
+   1796198903.8757668,
+   "106.18%_977.1MiB / 3.824GiB"
+  ],
+  [
+   1796198913.9645557,
+   "105.77%_978.1MiB / 3.824GiB"
+  ]
+ ]
+}

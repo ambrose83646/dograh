@@ -19,6 +19,9 @@ from pipecat.frames.frames import (
 )
 from pipecat.utils.enums import EndTaskReason
 
+from api.services.platform.hold import ON_HOLD_REASON
+from api.services.workflow.tools.keypad import LISTEN_FUNCTION_NAME
+
 if TYPE_CHECKING:
     from api.services.workflow.pipecat_engine import PipecatEngine
 
@@ -31,8 +34,19 @@ if TYPE_CHECKING:
 async def handle_user_idle(engine: "PipecatEngine", aggregator, attempt: int) -> None:
     """Execute the monitor's idle decision; timing and retry state live there."""
     logger.info(f"Handling user_idle, attempt: {attempt}")
+    first = "The user has been quiet. Politely and briefly ask if they're still there in the language that the user has been speaking so far."
+    if engine._keypad_enabled:
+        # Hold music has no words, so a hold can look like a quiet person.
+        first = (
+            "There were no words for some time. If the last words that you "
+            "heard put you on hold or in a queue (to hold, to stay on the "
+            f"line, to wait for the next free agent), call {LISTEN_FUNCTION_NAME} with the reason "
+            f"'{ON_HOLD_REASON}' and say nothing. If not, politely and "
+            "briefly ask if they are still there, in the language that the "
+            "other side has spoken so far."
+        )
     content = (
-        "The user has been quiet. Politely and briefly ask if they're still there in the language that the user has been speaking so far."
+        first
         if attempt == 1
         else "The user has been quiet. We will be disconnecting the call now. Wish them a good day in the language that the user has been speaking so far."
     )

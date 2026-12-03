@@ -214,6 +214,9 @@ COUNTRY_CODES = {
 DEFAULT_ORG_CONCURRENCY_LIMIT = max(
     1, int(os.getenv("DEFAULT_ORG_CONCURRENCY_LIMIT", "10"))
 )
+# The most calls at the same time for all organizations together. 0: no limit.
+# One API process holds only a small number of calls with good quality.
+FLEET_CONCURRENCY_LIMIT = max(0, int(os.getenv("FLEET_CONCURRENCY_LIMIT", "0")))
 # Outlast both the dispatcher's 240-second timeout and ARQ's 300-second deadline.
 CAMPAIGN_PROCESSING_CLAIM_TIMEOUT_SECONDS = 360
 

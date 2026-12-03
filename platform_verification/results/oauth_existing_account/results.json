@@ -1,0 +1,63 @@
+{
+  "checks": [
+    {
+      "name": "The consent address sends the browser to the sign-in page of the web site, with the consent step. \"Allow\" with no sign-in gives no code and makes no account: it goes to the same page",
+      "passed": true,
+      "detail": "page: HTTP 303 to https://site.example/connect?request=3CDTmV2; \"Allow\" with no sign-in: HTTP 303 to https://site.example/connect?request=3CDTmV2"
+    },
+    {
+      "name": "The web site gets the name of the assistant and where the browser goes after, and can ask two times",
+      "passed": true,
+      "detail": "HTTP 200: {\"client_name\":\"Grok Bot <b>\",\"returns_to\":\"anysphere.cursor-mcp\"}"
+    },
+    {
+      "name": "A request with no session or with a made-up session is refused, and the consent step stays valid for Maria",
+      "passed": true,
+      "detail": "no session 401, made-up 401; step after: HTTP 200"
+    },
+    {
+      "name": "\"Allow\" of a signed-in person sends the code to the callback of the host with its state, and makes no new account",
+      "passed": true,
+      "detail": "HTTP 200 to cursor://anysphere.cursor-mcp/oauth/callback; tokens HTTP 200; new accounts: []"
+    },
+    {
+      "name": "The assistant reads Maria's account: her plan and her minutes",
+      "passed": true,
+      "detail": "assistant: plan 'Existing account check plan', 50.0 minutes; web site: plan 'Existing account check plan', 50.0 minutes"
+    },
+    {
+      "name": "The token of Maria's assistant cannot connect one more assistant to her account",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "A consent step that Maria used cannot be used again, by the web site or by the page of the service, and its code works one time",
+      "passed": true,
+      "detail": "web site again 404; page 400; form 400; code again 401"
+    },
+    {
+      "name": "\"Cancel\" on the web site tells the host and gives no tokens",
+      "passed": true,
+      "detail": "HTTP 200: cursor://anysphere.cursor-mcp/oauth/callback?error=access_denied&error_descripti; tokens HTTP 401"
+    },
+    {
+      "name": "After Maria signs out of the web site, her session cannot connect an assistant, and the assistant that she connected still works",
+      "passed": true,
+      "detail": "sign-out 204; request after 401"
+    },
+    {
+      "name": "The owner of a closed account cannot connect an assistant to it",
+      "passed": true,
+      "detail": "same account after a new sign-in: True; HTTP 403"
+    },
+    {
+      "name": "A new person signs in on the web site and gets one account: the assistant and the web site read the same account, which is not Maria's, and no account with no phone is made",
+      "passed": true,
+      "detail": "account 500121 (Maria's was 500120); assistant: plan None, 10.0 minutes, setup verify_phone"
+    }
+  ],
+  "evidence": {
+    "maria": 500120,
+    "newcomer": 500121
+  }
+}

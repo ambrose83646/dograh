@@ -6,7 +6,7 @@ from typing import Optional
 import redis.asyncio as aioredis
 from loguru import logger
 
-from api.constants import REDIS_URL
+from api.constants import FLEET_CONCURRENCY_LIMIT, REDIS_URL
 
 # Fleet-wide mirror of every live slot ("<org_id>:<slot_id>", scored by acquire
 # time), maintained by the acquire/release paths alongside the per-org sets so
@@ -172,6 +172,7 @@ class RateLimiter:
         local slot_id = ARGV[4]
         local scope_max_concurrent = tonumber(ARGV[5])
         local fleet_member = ARGV[6]
+        local fleet_max = tonumber(ARGV[7])
 
         -- Remove stale entries (older than the stale-call timeout)
         redis.call('ZREMRANGEBYSCORE', key, 0, stale_cutoff)
@@ -180,6 +181,13 @@ class RateLimiter:
         local current_count = redis.call('ZCARD', key)
 
         if current_count >= max_concurrent then
+            return nil
+        end
+
+        -- The limit for all organizations together (0: no limit). Checked
+        -- before any write, so a refused call leaves no slot behind.
+        redis.call('ZREMRANGEBYSCORE', fleet_key, 0, stale_cutoff)
+        if fleet_max > 0 and redis.call('ZCARD', fleet_key) >= fleet_max then
             return nil
         end
 
@@ -219,6 +227,7 @@ class RateLimiter:
                 slot_id,
                 scope_max_concurrent if scope_max_concurrent is not None else 0,
                 f"{organization_id}:{slot_id}",
+                FLEET_CONCURRENCY_LIMIT,
             )
             if not result:
                 return None

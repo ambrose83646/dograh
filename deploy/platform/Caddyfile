@@ -1,0 +1,35 @@
+{$PUBLIC_HOST} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+	}
+	# What a person hears when they call the conference line back.
+	handle /line-callback {
+		header Content-Type text/xml
+		respond `<?xml version="1.0" encoding="UTF-8"?><Response><Pause length="1"/><Say>This is Dana Dial. Your assistant tried to bring you into a call. Goodbye.</Say><Hangup/></Response>` 200
+	}
+	# A URL with /w/<index> must reach the web process with that index: it runs
+	# the call that the request is for. Process <index> listens on port 800<index>.
+	@owner path_regexp owner ^/w/([0-9])/
+	handle @owner {
+		reverse_proxy {$API_HOST:api}:800{re.owner.1} {
+			flush_interval -1
+		}
+	}
+	# All other requests go to the web process with the fewest open connections.
+	# Calls hold a websocket open for their full length. API_UPSTREAMS has one
+	# address for each web process: FASTAPI_WORKERS=2 needs "api:8000 api:8001".
+	# With fewer addresses a process gets no calls; with more, the proxy tries
+	# the next address.
+	handle {
+		reverse_proxy {$API_UPSTREAMS:api:8000} {
+			lb_policy least_conn
+			lb_try_duration 5s
+			fail_duration 10s
+			flush_interval -1
+		}
+	}
+}

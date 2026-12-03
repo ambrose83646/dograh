@@ -1,0 +1,50 @@
+[
+  {
+    "target": 5,
+    "begin": 1796322978.021933,
+    "end": 1796323098.1030273,
+    "seconds_until_calls_open": 14,
+    "calls_open_mean": 4.9,
+    "calls_open_min": 3,
+    "calls_sampled": 5,
+    "turns": 36,
+    "reply_p50": 1.42,
+    "reply_p90": 1.78,
+    "reply_max": 1.98,
+    "turns_with_no_reply": 0,
+    "breaks_per_10_s_of_speech": 17.98,
+    "health_p95": 0.029248952865600586,
+    "health_failed": 0,
+    "calls_placed": 6,
+    "calls_refused": 0,
+    "refusals": [],
+    "api_cpu_percent_mean": 99.1,
+    "api_cpu_percent_max": 154.75,
+    "bad": []
+  },
+  {
+    "target": 7,
+    "begin": 1796323115.3727014,
+    "end": 1796323235.436056,
+    "seconds_until_calls_open": 8,
+    "calls_open_mean": 6.6,
+    "calls_open_min": 3,
+    "calls_sampled": 11,
+    "turns": 55,
+    "reply_p50": 2.3,
+    "reply_p90": 2.98,
+    "reply_max": 4.5,
+    "turns_with_no_reply": 26,
+    "breaks_per_10_s_of_speech": 16.32,
+    "health_p95": 0.06988763809204102,
+    "health_failed": 0,
+    "calls_placed": 10,
+    "calls_refused": 0,
+    "refusals": [],
+    "api_cpu_percent_mean": 107.0,
+    "api_cpu_percent_max": 110.21,
+    "bad": [
+      "the agent did not answer in 26 of 55 turns"
+    ]
+  }
+]

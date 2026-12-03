@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "name": "The account status shows the most calls at the same time",
+      "passed": true,
+      "detail": "max_calls_at_the_same_time: 3"
+    },
+    {
+      "name": "An account starts 3 calls at the same time, and the next call is refused",
+      "passed": true,
+      "detail": "3 started; open now: 3; refusal: This account has 3 calls in progress, which is the most that it can have at the same time. Wait until one of them ends, or end one"
+    },
+    {
+      "name": "A second account starts call number 4 of the service. Its next call is refused, with 1 call of its own open, and the refusal is not the one for a full account",
+      "passed": true,
+      "detail": "open: 3 + 1; refusal: All phone lines of DanaDial are in use at this moment. Tell the user, and try again in one minute. No minutes were used."
+    },
+    {
+      "name": "The refused calls made no call record and used no minutes, and 3 more refused requests do not change that",
+      "passed": true,
+      "detail": "records of the second account: 1; minutes used: 0.0; 3 more requests: 0 started"
+    },
+    {
+      "name": "After one call ended, the service takes one more call in a few seconds, and is full again with 4 calls open",
+      "passed": true,
+      "detail": "new call after 2 s; open calls: 2 + 2; next request: All phone lines of DanaDial are in use at this moment. Tell the user, "
+    },
+    {
+      "name": "With all calls ended, an account can call again",
+      "passed": true,
+      "detail": "after 2 s: {'call_id': 360, 'status': 'ringing', 'to': '+12088864742', 'from': '+12085050523', 'minutes_remaini"
+    }
+  ],
+  "evidence": {
+    "account_limit_refusal": {
+      "refused": "This account has 3 calls in progress, which is the most that it can have at the same time. Wait until one of them ends, or end one with end_call, then try again. No minutes were used."
+    },
+    "all_accounts_refusal": {
+      "refused": "All phone lines of DanaDial are in use at this moment. Tell the user, and try again in one minute. No minutes were used."
+    }
+  }
+}

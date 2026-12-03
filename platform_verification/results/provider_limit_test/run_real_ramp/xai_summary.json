@@ -1,0 +1,40 @@
+[
+ {
+  "provider": "xai",
+  "streams": 100,
+  "ramp_seconds": 12.5,
+  "new_streams_per_second": 8.0,
+  "hold_seconds": 30,
+  "connected": 100,
+  "refused_at_connect": 0,
+  "dropped_or_server_error": 0,
+  "good_streams": 100,
+  "sentences_sent": 202,
+  "sentences_answered": 202,
+  "answer_seconds_median": 0.14,
+  "answer_seconds_p95": 0.29,
+  "connect_seconds_p95": 0.26,
+  "errors": {},
+  "stream_minutes": 60
+ },
+ {
+  "provider": "xai",
+  "streams": 300,
+  "ramp_seconds": 37.5,
+  "new_streams_per_second": 8.0,
+  "hold_seconds": 30,
+  "connected": 208,
+  "refused_at_connect": 92,
+  "dropped_or_server_error": 0,
+  "good_streams": 208,
+  "sentences_sent": 736,
+  "sentences_answered": 736,
+  "answer_seconds_median": 0.15,
+  "answer_seconds_p95": 0.36,
+  "connect_seconds_p95": 0.24,
+  "errors": {
+   "connect: http_429 {\"error\":\"Too many concurrent TTS sessions for team TEAM_ID. Limit: 200. ": 92
+  },
+  "stream_minutes": 169
+ }
+]

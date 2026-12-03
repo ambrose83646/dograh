@@ -1,0 +1,42 @@
+[
+ {
+  "provider": "deepgram",
+  "streams": 300,
+  "ramp_seconds": 37.5,
+  "new_streams_per_second": 8.0,
+  "hold_seconds": 30,
+  "connected": 290,
+  "refused_at_connect": 10,
+  "dropped_or_server_error": 0,
+  "good_streams": 290,
+  "sentences_sent": 1223,
+  "sentences_answered": 1223,
+  "answer_seconds_median": 0.29,
+  "answer_seconds_p95": 0.41,
+  "connect_seconds_p95": 0.23,
+  "errors": {
+   "connect: http_429 {\"err_code\":\"Too Many Requests\",\"err_msg\":\"Please try again later.\"": 10
+  },
+  "stream_minutes": 236
+ },
+ {
+  "provider": "deepgram",
+  "streams": 1000,
+  "ramp_seconds": 125.0,
+  "new_streams_per_second": 8.0,
+  "hold_seconds": 30,
+  "connected": 535,
+  "refused_at_connect": 465,
+  "dropped_or_server_error": 0,
+  "good_streams": 535,
+  "sentences_sent": 5574,
+  "sentences_answered": 5574,
+  "answer_seconds_median": 0.29,
+  "answer_seconds_p95": 0.42,
+  "connect_seconds_p95": 0.24,
+  "errors": {
+   "connect: http_429 {\"err_code\":\"Too Many Requests\",\"err_msg\":\"Please try again later.\"": 465
+  },
+  "stream_minutes": 825
+ }
+]

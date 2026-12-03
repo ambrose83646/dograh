@@ -1,0 +1,15 @@
+consent address on live: HTTP 303 -> https://danadial.com/connect?request=JjZFcCnlsxreM
+[PASS] The live service sends the browser to the page of the web site, and "Allow" with no sign-in gives no code — "Allow" with no sign-in: HTTP 303 to https://danadial.com/connect?request=JjZ
+start: 200 {"phoneNumber":"+12088972452","validForSeconds":600}
+[PASS] A request with no sign-in is refused, then the sign-in on the web site works — no sign-in 401; start 200; verify 200
+[PASS] The web site gets the name of the assistant and where the browser goes after — HTTP 200: {"client_name":"Connect check <b>","returns_to":"anysphere.cursor-mcp"}
+[PASS] A GET does not use the consent step — GET with decision 200; step after 200
+[PASS] A decision that does not come from the page of the web site is refused, and the step stays valid — other site 403; no origin 403
+[PASS] "Allow" gives the address of the host with the code and the state, and the code gives tokens — HTTP 200 to cursor://anysphere.cursor-mcp/oauth/callback; tokens HTTP 200; body 
+[PASS] The assistant reads the same account as the web site — (assistant, web site): {'caller_id': (None, None), 'plan': (None, None), 'minutes_total': (10.0, 10), 'minutes_used': (0.0, 0), 'calls_in_last_24_hours': (0, 0), 'outbound_calls_from': (None, None)}; setup verify_phone
+[PASS] The connection made no new account with no phone on live — accounts from an assistant sign-in: 5 before, 5 after
+[PASS] The consent step works one time — second use HTTP 404: {"error":"This step is not valid now."}
+[PASS] "Cancel" tells the host and gives no code — HTTP 200: cursor://anysphere.cursor-mcp/oauth/callback?error=access_denied&error_description=The+per
+revoked the test tokens: HTTP 200
+signed out of the web site: HTTP 200
+RESULT PASS

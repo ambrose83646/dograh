@@ -1,0 +1,93 @@
+{
+  "checks": [
+    {
+      "name": "A person is quiet for about 7 seconds after the agent says who it is: the agent says nothing more in that time, and gets the answer",
+      "passed": true,
+      "detail": "before the answer the agent said ['Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask if Bright Bikes is open on Saturday, and what your hours are.']; call 47 s; user_hangup"
+    },
+    {
+      "name": "A person is quiet for about 14 seconds: the agent asks one time if the person is there, does not end the call, and gets the answer",
+      "passed": true,
+      "detail": "before the answer the agent said ['Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and, if so, what hours you\u2019re open.', 'Hello, are you still there?']; call 53 s; end_call"
+    },
+    {
+      "name": "A line with no sound after the first word: the service ends the call in less than 50 seconds",
+      "passed": true,
+      "detail": "call 36 s; user_idle_max_duration_exceeded; agent said ['Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and what the hours are.', 'Hello, are you still there?']"
+    }
+  ],
+  "evidence": {
+    "quiet_7_seconds_call": {
+      "call_id": 258,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-12-01T01:59:59.127895+00:00",
+      "duration_seconds": 47,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "user_hangup",
+      "answered_by": "person",
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": true,
+        "outcome_summary": "Lena Fischer asked whether Bright Bikes is open on Saturday and what its hours are. Bright Bikes said it is open Saturday from 9 a.m. to 5 p.m.",
+        "follow_up_needed": ""
+      },
+      "transcript": "[2026-12-01T02:00:01.881+00:00] user: Hello?\n[2026-12-01T02:00:04.196+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask if Bright Bikes is open on Saturday, and what your hours are.\n[2026-12-01T02:00:20.081+00:00] user: Sorry. I was with a customer. Yes. We are open on Saturday from nine to five.\n[2026-12-01T02:00:27.038+00:00] assistant: Nine in the morning to five in the afternoon on Saturday. Thank you!\n[2026-12-01T02:00:42.477+00:00] assistant: Are you still there?\n",
+      "usage_record": {
+        "call_duration_seconds": 47,
+        "billable_seconds": 47,
+        "hold_seconds_excluded": null,
+        "hold_periods": null
+      }
+    },
+    "quiet_14_seconds_call": {
+      "call_id": 259,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-12-01T02:00:55.878208+00:00",
+      "duration_seconds": 53,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "end_call",
+      "answered_by": "person",
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": true,
+        "outcome_summary": "Lena Fischer asked whether Bright Bikes is open Saturday and what its hours are. The person answering confirmed that Bright Bikes is open Saturday from nine to five.",
+        "follow_up_needed": ""
+      },
+      "transcript": "[2026-12-01T02:00:58.403+00:00] user: Hello?\n[2026-12-01T02:00:59.916+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and, if so, what hours you\u2019re open.\n[2026-12-01T02:01:21.395+00:00] assistant: Hello, are you still there?\n[2026-12-01T02:01:24.204+00:00] user: Sorry. I was with a customer. Yes. We are open on Saturday from nine to five.\n[2026-12-01T02:01:31.916+00:00] assistant: Saturday from nine to five. Thank you, that\u2019s all I needed. Have a good day.\n",
+      "usage_record": {
+        "call_duration_seconds": 53,
+        "billable_seconds": 53,
+        "hold_seconds_excluded": null,
+        "hold_periods": null
+      }
+    },
+    "no_sound_call": {
+      "call_id": 260,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-12-01T02:02:01.384726+00:00",
+      "duration_seconds": 36,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "user_idle_max_duration_exceeded",
+      "answered_by": "person",
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": false,
+        "outcome_summary": "Dana Dial called Bright Bikes for Lena Fischer to ask whether it is open on Saturday and what its hours are. No one answered the question, and the call was disconnected without confirming Saturday hours.",
+        "follow_up_needed": "Contact Bright Bikes again to confirm whether it is open on Saturday and its hours."
+      },
+      "transcript": "[2026-12-01T02:02:03.883+00:00] user: Hello?\n[2026-12-01T02:02:05.474+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and what the hours are.\n[2026-12-01T02:02:24.514+00:00] assistant: Hello, are you still there?\n",
+      "usage_record": {
+        "call_duration_seconds": 36,
+        "billable_seconds": 36,
+        "hold_seconds_excluded": null,
+        "hold_periods": null
+      }
+    }
+  }
+}

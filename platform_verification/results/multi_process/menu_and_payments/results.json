@@ -1,0 +1,403 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "Step 1: four first requests of a new account, two to each process at the same moment, set the account up one time",
+      "passed": true,
+      "detail": "1 Twilio subaccount(s); answers: ['ok', 'ok', 'ok', 'ok']"
+    },
+    {
+      "name": "Step 2: during the call, the process that does not run it shows the seconds and the words so far, the same as the process that runs it",
+      "passed": true,
+      "detail": "the call ran on process [0]; 17 samples during the call; the other process showed [(3, 0), (7, 0), (11, 0), (15, 0), (19, 0), (23, 0), (28, 0), (32, 0), (36, 0), (40, 0), (44, 0), (48, 84), (52, 84), (56, 84), (60, 84), (64, 122), (68, 122)] (seconds, words)"
+    },
+    {
+      "name": "Step 2: after each of the two key entries the call continues on its process: the agent hears the desk behind the menu and brings back the answer",
+      "passed": true,
+      "detail": "keys ['4', '36618'] (right: ['4', '36618']); key entries Twilio heard: 2; right answer Friday at two; summary: 'Dana Dial called Lakeside Medical Group for Sam Carter to ask about the next check-up opening. Robin at the appointments desk said the next opening was Friday at 2:00 and put Sam down for that time.'"
+    },
+    {
+      "name": "Step 2: after the call no entry for it stays in the shared store",
+      "passed": true,
+      "detail": "entries: []"
+    },
+    {
+      "name": "Step 3: 16 different payments, 8 to each process at the same moment, add 16 packs; one payment that is reported 8 times adds one pack",
+      "passed": true,
+      "detail": "{'added_of_16_different': 16, 'added_of_8_same': 1, 'pack_seconds': 1020, 'packs_added': 17}"
+    },
+    {
+      "name": "Step 4: the proxy sends an address of a process to that process; process 0 refuses an address of process 1; the progress address between processes refuses a request with no proof or a wrong proof",
+      "passed": true,
+      "detail": "by the proxy: HTTP [200, 200]; wrong process: HTTP 421; no proof: HTTP 404; wrong proof: HTTP 404"
+    }
+  ],
+  "run_id": "1203220811",
+  "base_url": "http://localhost:8011",
+  "workers": [
+    "http://localhost:8000",
+    "http://localhost:8001"
+  ],
+  "started_at": "2026-12-03T22:08:11.410060+00:00",
+  "call": {
+    "call_id": 387,
+    "direction": "outbound",
+    "status": "completed",
+    "started_at": "2026-12-03T22:08:19.640388+00:00",
+    "duration_seconds": 71,
+    "to": "+12085050523",
+    "from": "+12088864742",
+    "disposition": "user_hangup",
+    "answered_by": "phone_menu",
+    "keys_pressed": [
+      "4",
+      "36618"
+    ],
+    "task": "Call Lakeside Medical Group and ask the appointments desk for the next opening for a check-up for the patient Sam Carter. Bring back the day and the time.",
+    "result": {
+      "task_completed": true,
+      "outcome_summary": "Dana Dial called Lakeside Medical Group for Sam Carter to ask about the next check-up opening. Robin at the appointments desk said the next opening was Friday at 2:00 and put Sam down for that time.",
+      "follow_up_needed": ""
+    },
+    "transcript": "[2026-12-03T22:08:22.687+00:00] user: Thank you for calling Lakeside Medical Group. Please listen to all options. For medical records, press one. For the pharmacy, press two. For billing, press three. For appointments, press four.\nPlease enter the patient's five digit member number.\nThank you.\nOne moment, please.\nAppointments desk. This is Robin. How can I help you?\n[2026-12-03T22:08:55.258+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Sam Carter to ask about the next opening for a check-up. What day and time is available?\n[2026-12-03T22:09:06.287+00:00] user: Okay.\nThe next opening for a checkup is Friday at two o'clock.\nI have put the patient down for that time. Goodbye.\n[2026-12-03T22:09:15.539+00:00] assistant: Thank you. Sam Carter is down for Friday at two o\u2019clock. Goodbye.\n"
+  },
+  "samples": [
+    {
+      "at": 9,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 3,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 3,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 13,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 7,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 7,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 17,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 11,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 11,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 21,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 15,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 15,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 25,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 19,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 19,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 29,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 23,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 23,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 34,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 28,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 28,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 38,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 32,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 32,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 42,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 36,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 36,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 46,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 40,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 40,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 50,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 44,
+          "words": 0
+        },
+        {
+          "status": "in_progress",
+          "seconds": 44,
+          "words": 0
+        }
+      ]
+    },
+    {
+      "at": 54,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 48,
+          "words": 84
+        },
+        {
+          "status": "in_progress",
+          "seconds": 48,
+          "words": 84
+        }
+      ]
+    },
+    {
+      "at": 58,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 52,
+          "words": 84
+        },
+        {
+          "status": "in_progress",
+          "seconds": 52,
+          "words": 84
+        }
+      ]
+    },
+    {
+      "at": 62,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 56,
+          "words": 84
+        },
+        {
+          "status": "in_progress",
+          "seconds": 56,
+          "words": 84
+        }
+      ]
+    },
+    {
+      "at": 66,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 60,
+          "words": 84
+        },
+        {
+          "status": "in_progress",
+          "seconds": 60,
+          "words": 84
+        }
+      ]
+    },
+    {
+      "at": 70,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 64,
+          "words": 122
+        },
+        {
+          "status": "in_progress",
+          "seconds": 64,
+          "words": 122
+        }
+      ]
+    },
+    {
+      "at": 74,
+      "process_of_call": [
+        0
+      ],
+      "answers": [
+        {
+          "status": "in_progress",
+          "seconds": 68,
+          "words": 122
+        },
+        {
+          "status": "in_progress",
+          "seconds": 68,
+          "words": 122
+        }
+      ]
+    },
+    {
+      "at": 79,
+      "process_of_call": [],
+      "answers": [
+        {
+          "status": "completed",
+          "seconds": 71,
+          "words": 122
+        },
+        {
+          "status": "completed",
+          "seconds": 71,
+          "words": 122
+        }
+      ]
+    }
+  ],
+  "menu_keys_heard_by_twilio": [
+    "*REDACTED*",
+    "*REDACTED*"
+  ],
+  "process_of_call": [
+    0
+  ],
+  "packs": {
+    "added_of_16_different": 16,
+    "added_of_8_same": 1,
+    "pack_seconds": 1020,
+    "packs_added": 17
+  },
+  "seconds": 96,
+  "finished_at": "2026-12-03T22:09:47.719764+00:00"
+}

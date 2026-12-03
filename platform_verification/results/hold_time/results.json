@@ -1,0 +1,300 @@
+{
+  "checks": [
+    {
+      "name": "A queue that plays one message and then 3 minutes of music with no words: the recorded hold is the true hold, 15 seconds less at most and 5 seconds more at most",
+      "passed": true,
+      "detail": "true hold 215 s; recorded hold 214 s in [{'from_second': 7, 'seconds': 214}]; call 252 s, counted 38 s"
+    },
+    {
+      "name": "After the music, the agent talks to the person and gets the answer",
+      "passed": true,
+      "detail": "{'task_completed': True, 'outcome_summary': 'Lena Fischer asked whether Bright Bikes is open Saturday and what its hours are. Sam confirmed the store is open Saturday from 9 a.m. to 5 p.m.', 'follow_u"
+    },
+    {
+      "name": "A queue that plays a message each 20 seconds: the messages do not end the hold. The recorded hold is the true hold, 15 seconds less at most and 5 seconds more at most, in one period",
+      "passed": true,
+      "detail": "true hold 99 s; recorded hold 96 s in [{'from_second': 7, 'seconds': 96}]; call 135 s, counted 39 s"
+    },
+    {
+      "name": "An employee is quiet for 8 seconds with no word about a hold, and later asks the agent to hold for 40 seconds: only the hold that was asked is recorded, as one period that starts after the quiet time",
+      "passed": true,
+      "detail": "true hold 40 s; recorded hold 42 s in [{'from_second': 32, 'seconds': 42}]; call 88 s, counted 46 s"
+    },
+    {
+      "name": "A phone menu, and 20 seconds of silence while the menu connects the call, are not a hold: the full call counts",
+      "passed": true,
+      "detail": "recorded hold 0 s in []; call 66 s, counted 66 s"
+    },
+    {
+      "name": "In each record, the time that counts plus the hold time is the length of the call, and each hold period is in the call",
+      "passed": true,
+      "detail": "{'call_duration_seconds': 252, 'billable_seconds': 38, 'hold_seconds_excluded': 214, 'hold_periods': [{'from_second': 7, 'seconds': 214}]}; {'call_duration_seconds': 135, 'billable_seconds': 39, 'hold_seconds_excluded': 96, 'hold_periods': [{'from_second': 7, 'seconds': 96}]}; {'call_duration_seconds': 88, 'billable_seconds': 46, 'hold_seconds_excluded': 42, 'hold_periods': [{'from_second': 32, 'seconds': 42}]}; {'call_duration_seconds': 66, 'billable_seconds': 66, 'hold_seconds_excluded': None, 'hold_periods': None}"
+    },
+    {
+      "name": "The account's used minutes are the counted time of its calls, not their full length",
+      "passed": true,
+      "detail": "account: 3.1 minutes used (186 s); calls: 189 s counted, 541 s full length"
+    },
+    {
+      "name": "With 70 seconds of minutes left, a call with a hold of about 123 seconds is not cut during the hold: the agent gets to the person and talks to him",
+      "passed": true,
+      "detail": "true hold 123 s; recorded hold 120 s in [{'from_second': 7, 'seconds': 120}]; call 192 s, counted 72 s"
+    },
+    {
+      "name": "The minutes count again after the hold: the call is ended when its counted time gets to the 70 seconds that were left, 10 seconds more at most",
+      "passed": true,
+      "detail": "true hold 123 s; recorded hold 120 s in [{'from_second': 7, 'seconds': 120}]; call 192 s, counted 72 s; ended by: None, call_duration_exceeded"
+    },
+    {
+      "name": "After that call the account has no minutes left and cannot call",
+      "passed": true,
+      "detail": "can_call False, minutes_remaining 0.0"
+    }
+  ],
+  "evidence": {
+    "music_queue_call": {
+      "call_id": 222,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-11-30T22:21:52.342962+00:00",
+      "duration_seconds": 252,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "user_hangup",
+      "billed_seconds": 38,
+      "hold_seconds_not_billed": 214,
+      "hold_periods": [
+        {
+          "from_second": 7,
+          "seconds": 214
+        }
+      ],
+      "answered_by": "hold_line",
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": true,
+        "outcome_summary": "Lena Fischer asked whether Bright Bikes is open Saturday and what its hours are. Sam confirmed the store is open Saturday from 9 a.m. to 5 p.m.",
+        "follow_up_needed": ""
+      },
+      "transcript": "[2026-11-30T22:21:54.942+00:00] user: Thank you for calling Bright Bikes. All of our staff are with other customers. Please stay on the line.\n[2026-11-30T22:22:32.586+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and what the hours are.\n[2026-11-30T22:25:11.185+00:00] user: Your call is important to us. Please stay on the line.\nHello. Bright Bikes. This is Sam. How can I help you?\n[2026-11-30T22:25:39.946+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and what the hours are.\n[2026-11-30T22:25:51.502+00:00] user: Yes. We are open on Saturday from nine to five. Goodbye.\n[2026-11-30T22:25:56.666+00:00] assistant: Thank you. Bright Bikes is open Saturday from nine to five. Goodbye.\n",
+      "usage_record": {
+        "call_duration_seconds": 252,
+        "billable_seconds": 38,
+        "hold_seconds_excluded": 214,
+        "hold_periods": [
+          {
+            "from_second": 7,
+            "seconds": 214
+          }
+        ]
+      }
+    },
+    "message_queue_call": {
+      "call_id": 223,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-11-30T22:26:11.404110+00:00",
+      "duration_seconds": 135,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "user_hangup",
+      "billed_seconds": 39,
+      "hold_seconds_not_billed": 96,
+      "hold_periods": [
+        {
+          "from_second": 7,
+          "seconds": 96
+        }
+      ],
+      "answered_by": "hold_line",
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": true,
+        "outcome_summary": "Lena Fischer asked whether Bright Bikes is open Saturday and what its hours are. Sam said it is open Saturday from nine to five, then said goodbye.",
+        "follow_up_needed": ""
+      },
+      "transcript": "[2026-11-30T22:26:14.160+00:00] user: Thank you for calling Bright Bikes. All of our staff are with other customers. Please stay on the line.\nYour call is important to us. Please stay on the line.\n[2026-11-30T22:26:51.393+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer. Is Bright Bikes open on Saturday, and what are your hours?\n[2026-11-30T22:27:03.163+00:00] user: Your call is important to us. Please stay on the line.\nYour call is important to us. Please stay on the line.\nYour call is important to us. Please stay on the line.\nHello. Bright Bikes. This is Sam. How can I help you?\n[2026-11-30T22:28:01.599+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and what your hours are.\n[2026-11-30T22:28:13.441+00:00] user: Yes. We are open on Saturday from nine to five.\nGoodbye.\n[2026-11-30T22:28:18.922+00:00] assistant: They said goodbye, no further confirmation.\nThank you. Bright Bikes is open Saturday from nine to five. Goodbye.\n",
+      "usage_record": {
+        "call_duration_seconds": 135,
+        "billable_seconds": 39,
+        "hold_seconds_excluded": 96,
+        "hold_periods": [
+          {
+            "from_second": 7,
+            "seconds": 96
+          }
+        ]
+      }
+    },
+    "quiet_then_hold_call": {
+      "call_id": 224,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-11-30T22:28:37.205324+00:00",
+      "duration_seconds": 88,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "end_call",
+      "billed_seconds": 46,
+      "hold_seconds_not_billed": 42,
+      "hold_periods": [
+        {
+          "from_second": 32,
+          "seconds": 42
+        }
+      ],
+      "answered_by": "person",
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": true,
+        "outcome_summary": "Lena Fischer asked whether Bright Bikes is open on Saturday. The employee confirmed it is open from 9 a.m. to 5 p.m., and the caller said that was all they needed.",
+        "follow_up_needed": ""
+      },
+      "transcript": "[2026-11-30T22:28:39.820+00:00] user: Hello. Bright bikes.\n[2026-11-30T22:28:42.454+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday. Are you open that day?\n[2026-11-30T22:28:54.499+00:00] user: Yes.\n[2026-11-30T22:28:56.095+00:00] assistant: Are you open on Saturday?\n[2026-11-30T22:29:03.061+00:00] user: Sorry. I was with a customer. Yes. We are open on Saturday from nine to five. Can you hold for a moment, please?\nI will be right back.\nThank you for holding. Is there anything else?\n[2026-11-30T22:29:57.018+00:00] assistant: Saturday from nine in the morning to five in the afternoon. That\u2019s all I needed, thank you.\n[2026-11-30T22:30:03.178+00:00] assistant: Thank you, goodbye.\n",
+      "usage_record": {
+        "call_duration_seconds": 88,
+        "billable_seconds": 46,
+        "hold_seconds_excluded": 42,
+        "hold_periods": [
+          {
+            "from_second": 32,
+            "seconds": 42
+          }
+        ]
+      }
+    },
+    "menu_call": {
+      "call_id": 225,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-11-30T22:30:15.308901+00:00",
+      "duration_seconds": 66,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "end_call",
+      "answered_by": "phone_menu",
+      "keys_pressed": [
+        "2"
+      ],
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": true,
+        "outcome_summary": "Lena Fischer asked whether Bright Bikes is open Saturday and what its hours are. Sam at Bright Bikes confirmed it is open Saturday from 9 a.m. to 5 p.m.",
+        "follow_up_needed": ""
+      },
+      "transcript": "[2026-11-30T22:30:17.934+00:00] user: Thank you for calling Bright Bikes. For the service department, press one. For opening hours and all other questions, press two.\nThank you. One moment, please. While we connect your call.\n[2026-11-30T22:30:44.973+00:00] assistant: Hello, are you still there?\n[2026-11-30T22:30:52.293+00:00] user: Hello. This is Sam at Bright Bikes.\n[2026-11-30T22:30:56.893+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether you\u2019re open on Saturday and what your hours are.\n[2026-11-30T22:31:08.214+00:00] user: Yes. We are open on Saturday from nine to five. Goodbye.\n[2026-11-30T22:31:13.794+00:00] assistant: Thank you. You\u2019re open Saturday from nine in the morning until five in the afternoon. Goodbye.\n",
+      "usage_record": {
+        "call_duration_seconds": 66,
+        "billable_seconds": 66,
+        "hold_seconds_excluded": null,
+        "hold_periods": null
+      }
+    },
+    "account_status_after_four_calls": {
+      "setup": {
+        "state": "ready",
+        "done": true,
+        "next_step": "Setup is complete. Ask the user which call to make."
+      },
+      "caller_id": "+12085050523",
+      "caller_id_status": "verified",
+      "outbound_calls_from": "+12085050523",
+      "plan": null,
+      "plan_period_end": null,
+      "minutes_total": 60.0,
+      "minutes_used": 3.1,
+      "minutes_remaining": 56.9,
+      "minutes_note": null,
+      "automatic_packs": {
+        "limit": 0,
+        "added_this_period": 0
+      },
+      "calls_in_last_24_hours": 4,
+      "daily_call_limit": 20,
+      "max_call_minutes": 10.0,
+      "can_call": true,
+      "blocked_reason": null,
+      "test_period": false,
+      "voice": "eve",
+      "voice_options": [
+        "eve",
+        "ara",
+        "leo",
+        "rex",
+        "sal"
+      ]
+    },
+    "few_minutes_call": {
+      "call_id": 226,
+      "direction": "outbound",
+      "status": "completed",
+      "started_at": "2026-11-30T22:31:32.010938+00:00",
+      "duration_seconds": 192,
+      "to": "+12088864742",
+      "from": "+12085050523",
+      "disposition": "call_duration_exceeded",
+      "billed_seconds": 72,
+      "hold_seconds_not_billed": 120,
+      "hold_periods": [
+        {
+          "from_second": 7,
+          "seconds": 120
+        }
+      ],
+      "answered_by": "hold_line",
+      "task": "Call Bright Bikes and ask if the shop is open on Saturday, and at what times. If you are put on hold, wait on the line until a person answers.",
+      "result": {
+        "task_completed": false,
+        "outcome_summary": "Lena Fischer asked whether Bright Bikes is open on Saturdays and what its hours are. After a hold, Sam answered, but the call ended before Sam provided the Saturday hours or confirmed whether the shop is open.",
+        "follow_up_needed": "Call Bright Bikes again to confirm whether it is open on Saturdays and get the hours."
+      },
+      "transcript": "[2026-11-30T22:31:34.520+00:00] user: Thank you for calling Bright Bikes. All of our staff are with other customers. Please stay on the line.\nYour call is important to us. Please stay on the line.\n[2026-11-30T22:32:11.595+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer to ask whether Bright Bikes is open on Saturday and what your hours are.\n[2026-11-30T22:32:23.441+00:00] user: Your call is important to us. Please stay on the line.\nYour call is important to us. Please stay on the line.\nYour call is important to us. Please stay on the line.\nYour call is important to us. Please stay on the line.\nHello. Bright Bikes. This is Sam. How can I help you?\n[2026-11-30T22:33:45.400+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Lena Fischer. Is Bright Bikes open on Saturdays?\n",
+      "usage_record": {
+        "call_duration_seconds": 192,
+        "billable_seconds": 72,
+        "hold_seconds_excluded": 120,
+        "hold_periods": [
+          {
+            "from_second": 7,
+            "seconds": 120
+          }
+        ]
+      }
+    },
+    "few_minutes_left_before_the_call": 70,
+    "account_status_at_the_end": {
+      "setup": {
+        "state": "blocked",
+        "done": true,
+        "next_step": "The 4 free call minutes are used. The user must start the monthly plan at https://danadial.com/dashboard/billing before this account can make more calls."
+      },
+      "caller_id": "+12085050523",
+      "caller_id_status": "verified",
+      "outbound_calls_from": "+12085050523",
+      "plan": null,
+      "plan_period_end": null,
+      "minutes_total": 4.3,
+      "minutes_used": 4.3,
+      "minutes_remaining": 0.0,
+      "minutes_note": null,
+      "automatic_packs": {
+        "limit": 0,
+        "added_this_period": 0
+      },
+      "calls_in_last_24_hours": 5,
+      "daily_call_limit": 20,
+      "max_call_minutes": 10.0,
+      "can_call": false,
+      "blocked_reason": "The 4 free call minutes are used. The user must start the monthly plan at https://danadial.com/dashboard/billing before this account can make more calls.",
+      "test_period": false,
+      "voice": "eve",
+      "voice_options": [
+        "eve",
+        "ara",
+        "leo",
+        "rex",
+        "sal"
+      ]
+    }
+  }
+}
