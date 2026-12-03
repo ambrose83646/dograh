@@ -33,6 +33,7 @@ from api.services.platform.provisioning import (
     update_platform_account,
 )
 from api.services.platform.settings import get_platform_settings
+from api.services.platform.shared_state import account_lock
 
 # Ask for a pack below this, so that a call is not cut off.
 REQUEST_BELOW_SECONDS = 300
@@ -41,12 +42,11 @@ REQUEST_RETRY_SECONDS = 600
 SIGNATURE_HEADER = "X-Platform-Signature"
 _REMEMBERED_REFERENCES = 100
 
-# Account changes are read-modify-write. The service runs one web worker.
-_locks: dict[int, asyncio.Lock] = {}
 
-
-def _lock(organization_id: int) -> asyncio.Lock:
-    return _locks.setdefault(organization_id, asyncio.Lock())
+# Account changes are read-modify-write, and a request can come to any web
+# process.
+def _lock(organization_id: int):
+    return account_lock(organization_id, "packs")
 
 
 async def settled_pack_seconds(organization_id: int, account: dict) -> int:

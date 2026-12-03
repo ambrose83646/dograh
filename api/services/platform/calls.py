@@ -616,7 +616,14 @@ def _direction(run, account: dict[str, Any]) -> str:
     return "outbound"
 
 
-def _summarize(run, account: dict[str, Any]) -> dict[str, Any]:
+async def _live(run) -> dict[str, Any] | None:
+    """The progress of a call that runs now, from the process that runs it."""
+    return None if run.is_completed else await live_calls.progress(run.id)
+
+
+def _summarize(
+    run, account: dict[str, Any], live: dict[str, Any] | None = None
+) -> dict[str, Any]:
     initial = run.initial_context or {}
     gathered = run.gathered_context or {}
     usage = run.usage_info or {}
@@ -648,7 +655,6 @@ def _summarize(run, account: dict[str, Any]) -> dict[str, Any]:
         summary["billed_seconds"] = round(float(usage.get("billable_seconds") or 0))
         summary["hold_seconds_not_billed"] = usage["hold_seconds_excluded"]
         summary["hold_periods"] = usage.get("hold_periods") or []
-    live = None if run.is_completed else live_calls.progress(run.id)
     if live is not None:
         # The call is connected. Its record is written when it ends.
         summary["status"] = "in_progress"
@@ -721,8 +727,8 @@ async def get_call_result(organization_id: int, call_id: int) -> dict[str, Any]:
         # Same answer for "does not exist" and "belongs to someone else".
         raise HTTPException(status_code=404, detail=f"Call {call_id} not found")
 
-    result = _summarize(run, account)
-    live = None if run.is_completed else live_calls.progress(run.id)
+    live = await _live(run)
+    result = _summarize(run, account, live)
     talks = (
         live["direct_talks"]
         if live is not None
@@ -748,7 +754,7 @@ async def get_call_result(organization_id: int, call_id: int) -> dict[str, Any]:
     result["transcript"] = ""
     talk_lines = [line for talk in direct_talk for line in talk["lines"]]
     if live is not None:
-        now = conference.direct_talk_now(run.id)
+        now = live.get("direct_talk_now")
         if now is not None:
             result["direct_talk_now"] = now
             talk_lines = talk_lines + (now.get("lines") or [])
@@ -871,7 +877,7 @@ async def list_calls(organization_id: int, limit: int = 20) -> list[dict[str, An
     runs = await db_client.list_platform_calls(
         organization_id, limit=max(1, min(limit, 50))
     )
-    return [_summarize(run, account) for run in runs]
+    return [_summarize(run, account, await _live(run)) for run in runs]
 
 
 async def get_inbound_rules(organization_id: int) -> dict[str, Any]:

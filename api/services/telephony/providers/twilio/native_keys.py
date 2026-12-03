@@ -22,9 +22,9 @@ Ways this can fail, and what happens:
   two presses must not interleave.
 - Someone else opens the socket URL of a running call. It is adopted only while
   a press waits for it and only if its ``start`` names this call's SID.
-- The new socket lands on a different server process. This registry is
-  per-process, so the press fails after the timeout and the call ends. The
-  platform deployment runs one web process.
+- The service runs more than one web process. This registry is per-process,
+  so the socket URL names the process (``api.utils.owner_worker``). If the
+  proxy does not obey it, the press fails after the timeout and the call ends.
 - Audio that the far end says while the digits play (about 0.5 s per digit plus
   the reconnect) is not heard.
 

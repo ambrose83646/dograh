@@ -98,7 +98,9 @@ services:
       # Asterisk and outbound campaigns are not part of the calling service.
       ENABLE_ARI_MANAGER: "false"
       ENABLE_CAMPAIGN_ORCHESTRATOR: "false"
-      FASTAPI_WORKERS: "1"
+      # Web processes. Each can use one processor core. At most 10. Set
+      # API_UPSTREAMS to match.
+      FASTAPI_WORKERS: "${FASTAPI_WORKERS:-1}"
 
       # Closed until the operator opens registration. The operator can still
       # create accounts with the X-Operator-Token header.
@@ -164,6 +166,8 @@ services:
     restart: unless-stopped
     environment:
       PUBLIC_HOST: "${PUBLIC_HOST}"
+      # One address for each web process of the api service (FASTAPI_WORKERS).
+      API_UPSTREAMS: "${API_UPSTREAMS:-api:8000}"
     ports:
       - "80:80"
       - "443:443"

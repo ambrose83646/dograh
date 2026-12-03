@@ -14,7 +14,6 @@ Every step keys on recorded state, so a failed attempt resumes where it
 stopped and a completed account costs one indexed read.
 """
 
-import asyncio
 from datetime import timedelta
 from typing import Any
 
@@ -33,6 +32,7 @@ from api.services.platform.agent_definitions import (
     outbound_agent_definition,
 )
 from api.services.platform.settings import PlatformSettings, get_platform_settings
+from api.services.platform.shared_state import account_lock
 
 _ACCOUNT_KEY = OrganizationConfigurationKey.PLATFORM_ACCOUNT.value
 _LEASE_KEY = OrganizationConfigurationKey.PLATFORM_ACCOUNT_BOOTSTRAP.value
@@ -248,9 +248,6 @@ async def _create_agent(
     return workflow
 
 
-_upgrade_locks: dict[int, asyncio.Lock] = {}
-
-
 async def upgrade_outbound_agent(organization_id: int, account: dict) -> dict:
     """Bring an older account to the current model and outbound agent."""
     settings = get_platform_settings()
@@ -275,8 +272,9 @@ async def upgrade_outbound_agent(organization_id: int, account: dict) -> dict:
         return account
     # A dashboard page sends several requests at one time. Without the lock
     # two of them upgrade together, and the second finds no draft to publish
-    # (seen on the live server: HTTP 500). The service runs one web worker.
-    async with _upgrade_locks.setdefault(organization_id, asyncio.Lock()):
+    # (seen on the live server: HTTP 500). They can be in different web
+    # processes.
+    async with account_lock(organization_id, "upgrade"):
         account = await get_platform_account(organization_id)
         if account.get("outbound_agent_version") == OUTBOUND_AGENT_VERSION:
             return account

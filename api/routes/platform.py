@@ -1,5 +1,7 @@
 """Account endpoints for the shared calling platform (platform mode only)."""
 
+import hmac
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -15,7 +17,14 @@ from pydantic import AwareDatetime, BaseModel, Field, model_validator
 from api.constants import ENABLE_SIGNUP
 from api.db.models import UserModel
 from api.services.auth.depends import get_user_with_selected_organization
-from api.services.platform import caller_id, calls, conference, operator, phone_auth
+from api.services.platform import (
+    caller_id,
+    calls,
+    conference,
+    live_calls,
+    operator,
+    phone_auth,
+)
 from api.services.platform.settings import get_platform_settings
 
 router = APIRouter(prefix="/platform")
@@ -318,3 +327,21 @@ async def conference_user_call_completed(token: str) -> Response:
 @router.websocket("/conference/{token}/media")
 async def conference_user_media(websocket: WebSocket, token: str) -> None:
     await conference.user_media(token, websocket)
+
+
+# --- Between the web processes of this service ------------------------------
+
+
+@router.get(
+    "/internal/live-calls/{workflow_run_id}",
+    dependencies=[Depends(_require_platform_mode)],
+    include_in_schema=False,
+)
+async def internal_live_call(
+    workflow_run_id: int,
+    x_platform_internal: str = Header(""),
+) -> dict:
+    """The progress of a call that runs in this process, for another process."""
+    if not hmac.compare_digest(x_platform_internal, live_calls.internal_token()):
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"live": live_calls.local_progress(workflow_run_id)}

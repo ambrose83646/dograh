@@ -29,6 +29,7 @@ from api.services.telephony.providers.twilio.native_keys import (
 )
 from api.services.telephony.sip import first_sip_string, normalize_sip_headers
 from api.utils.common import get_backend_endpoints
+from api.utils.owner_worker import owner_url
 from api.utils.telephony_address import normalize_telephony_address
 
 if TYPE_CHECKING:
@@ -310,8 +311,10 @@ class TwilioProvider(TelephonyProvider):
                 await websocket.close(code=4400, reason="Missing stream identifiers")
                 return
 
-            ws_url = await self._media_ws_url(
-                workflow_id, organization_id, workflow_run_id
+            # After a key press Twilio opens the socket again. It must come to
+            # this process, which holds the call.
+            ws_url = owner_url(
+                await self._media_ws_url(workflow_id, organization_id, workflow_run_id)
             )
 
             async def play_digits(keys: str) -> None:

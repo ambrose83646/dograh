@@ -33,6 +33,9 @@ Ways this can fail, and what happens:
 - The transcription fails. The direct talk still works; the words are missing
   from the result.
 - The server restarts. The state is in memory and is lost, as the call is.
+- The service runs more than one web process. The state is in the process
+  that runs the call, so the URLs that Twilio gets name that process
+  (``api.utils.owner_worker``).
 """
 
 import asyncio
@@ -60,6 +63,7 @@ from api.services.telephony.providers.twilio.native_keys import (
     stream_for_run,
 )
 from api.utils.common import get_backend_endpoints
+from api.utils.owner_worker import owner_url
 
 # How long the other party waits for the user to join.
 JOIN_WAIT_SECONDS = 45
@@ -341,7 +345,8 @@ async def bring_in_user(
     _conferences[conference.token] = conference
     _by_run[workflow_run_id] = conference
     backend, _ = await get_backend_endpoints()
-    path = f"{backend}/api/v1/platform/conference/{conference.token}"
+    # Twilio's requests for the user's call must come to this process.
+    path = owner_url(f"{backend}/api/v1/platform/conference/{conference.token}")
     ringing = None
     time_limit = False
     stream.on_audio = conference.person_audio
@@ -453,7 +458,7 @@ def user_answer_twiml(token: str, backend: str) -> str:
         "After you join, I listen and do not speak. To make me stop listening, "
         "say: assistant, leave the call."
     )
-    action = f"{backend}/api/v1/platform/conference/{token}/join"
+    action = owner_url(f"{backend}/api/v1/platform/conference/{token}/join")
     gather = (
         f'<Gather numDigits="1" timeout="6" action="{action}" method="POST">'
         f"<Say>{words}</Say></Gather>"
@@ -472,7 +477,7 @@ def user_join_twiml(token: str, digits: str, wss_backend: str) -> str:
         conference.not_joined_reason = "declined"
         conference.end()
         return _say_and_hang_up("You did not join the call. Goodbye.")
-    url = f"{wss_backend}/api/v1/platform/conference/{token}/media"
+    url = owner_url(f"{wss_backend}/api/v1/platform/conference/{token}/media")
     return f'<Response><Connect><Stream url="{url}"></Stream></Connect></Response>'
 
 

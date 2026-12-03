@@ -77,6 +77,27 @@ The first build takes about 10 minutes.
 
 After a change to `.env`, run `docker compose up -d`.
 
+## More calls at the same time
+
+One web process uses one processor core. In the load test, one core held 4 to
+5 calls with good sound (`platform_verification/results/load_test`). For more
+calls, start more web processes, at most one for each core and at most 10:
+
+```
+FASTAPI_WORKERS=2
+API_UPSTREAMS=api:8000 api:8001
+```
+
+Process `i` listens on port `8000 + i`. `API_UPSTREAMS` gives the proxy one
+address for each process. Then run `docker compose up -d`. Set the call limits
+of the service to match.
+
+A call lives in one process. Requests that Twilio sends for that call have
+`/w/<index>` at the start of the path, and the proxy sends them to the process
+with that index. `platform_verification/multi_process.py` checks this.
+
+After a change to `Caddyfile`, run `docker compose up -d --force-recreate caddy`.
+
 ## While signup is closed
 
 The operator can create an account with the operator secret:

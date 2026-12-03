@@ -227,3 +227,8 @@ if PLATFORM_MODE:
     @app.get("/", include_in_schema=False)
     async def platform_account_page() -> FileResponse:
         return FileResponse(_PLATFORM_PAGE, headers={"Cache-Control": "no-cache"})
+
+# Outermost: a URL can name the web process that runs a call. See the module.
+from api.utils.owner_worker import OwnerWorkerMiddleware  # noqa: E402
+
+app.add_middleware(OwnerWorkerMiddleware)

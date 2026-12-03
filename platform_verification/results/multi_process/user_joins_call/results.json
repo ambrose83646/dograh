@@ -1,0 +1,151 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "Maria has a verified phone, and place_call lets her assistant turn the join feature off",
+      "passed": true,
+      "detail": "caller ID +12085050523"
+    },
+    {
+      "name": "The agent phones the user's verified number from the service line, and the user joins with key 1",
+      "passed": true,
+      "detail": "calls to the user's phone: [{'from': '+16508443262', 'status': 'completed', 'seconds': 64, 'created': '2026-12-03T22:21:04+00:00'}]"
+    },
+    {
+      "name": "The user and the other party talk directly: each side's words are in the audio of the correct channel",
+      "passed": true,
+      "detail": "13 lines in 63 s: other_party: Hello, Maria. / other_party: This is Dana at card services. / other_party: Please tell me the last four digits of the damaged card. / user: Hello, Dana. / user: This is Maria Lopez. / user: The last four digits are 1260. / other_party: Thank you. / other_party: That is correct. / other_party: The new card ships on Thursday. / other_party: The reference number of the order is 8231 / us"
+    },
+    {
+      "name": "The agent heard the direct talk: its result has the reference and the day, which were said only there",
+      "passed": true,
+      "detail": "summary: 'Maria Lopez requested a replacement for her damaged Riverside Bank card. Dana at card services verified Maria\u2019s identity and confirmed that the new card ships Thursday; the order reference is 8231.'"
+    },
+    {
+      "name": "The agent took no part in the direct talk: the words were not spoken to it, and it did not answer them",
+      "passed": true,
+      "detail": "agent heard: 'am sorry. I cannot order a card with an assistant. I must speak with Maria Lopez herself. to check her identity. Can you get her on the line? I will hold. Yes. That is all correct. Thank you. Goodbye.'"
+    },
+    {
+      "name": "The transcript is one record: the words of the direct talk are in it at the correct place, each with the correct speaker",
+      "passed": true,
+      "detail": "speakers in order: ['user', 'assistant', 'user', 'talk:other person', 'talk:other person', 'talk:other person', 'talk:your user', 'talk:your user', 'talk:your user', 'talk:other person', 'talk:other person', 'talk:other person', 'talk:other person', 'talk:your user', 'talk:your user', 'talk:your user', 'assistant', 'assistant', 'user', 'assistant']"
+    },
+    {
+      "name": "When the user hangs up, the agent continues with the other party and closes the call",
+      "passed": true,
+      "detail": "148 s; agent after the talk: ', and i heard the order reference as eight, two, three, one. is that correct? hello, are you still thank you. maria\u2019s replacement card ships thursday, and the confirmed order reference is eight, two, three, one. goodbye.'"
+    }
+  ],
+  "run_id": "1203221957",
+  "base_url": "http://localhost:8011",
+  "started_at": "2026-12-03T22:19:57.613257+00:00",
+  "card_digits": "1260",
+  "reference": "8231",
+  "ship_day": "Thursday",
+  "callback_number": "5555865",
+  "secret_word": "butterfly",
+  "joined_call": {
+    "call_id": 390,
+    "direction": "outbound",
+    "status": "completed",
+    "started_at": "2026-12-03T22:20:33.104026+00:00",
+    "duration_seconds": 148,
+    "to": "+12088864742",
+    "from": "+12085050523",
+    "disposition": "user_hangup",
+    "answered_by": "person",
+    "task": "Call the card services of Riverside Bank for Maria Lopez. Her card was damaged. Ask them to send a replacement card, and bring back the day on which it ships and the reference number of the order.",
+    "direct_talk": [
+      {
+        "result": "user_left",
+        "user_joined": true,
+        "seconds": 63,
+        "assistant_listened_to_the_end": true,
+        "lines": [
+          {
+            "speaker": "other_party",
+            "text": "Hello, Maria.",
+            "at": "2026-12-03T22:21:32.160+00:00"
+          },
+          {
+            "speaker": "other_party",
+            "text": "This is Dana at card services.",
+            "at": "2026-12-03T22:21:34.353+00:00"
+          },
+          {
+            "speaker": "other_party",
+            "text": "Please tell me the last four digits of the damaged card.",
+            "at": "2026-12-03T22:21:37.660+00:00"
+          },
+          {
+            "speaker": "user",
+            "text": "Hello, Dana.",
+            "at": "2026-12-03T22:21:38.193+00:00"
+          },
+          {
+            "speaker": "user",
+            "text": "This is Maria Lopez.",
+            "at": "2026-12-03T22:21:39.715+00:00"
+          },
+          {
+            "speaker": "user",
+            "text": "The last four digits are 1260.",
+            "at": "2026-12-03T22:21:47.930+00:00"
+          },
+          {
+            "speaker": "other_party",
+            "text": "Thank you.",
+            "at": "2026-12-03T22:22:00.417+00:00"
+          },
+          {
+            "speaker": "other_party",
+            "text": "That is correct.",
+            "at": "2026-12-03T22:22:01.516+00:00"
+          },
+          {
+            "speaker": "other_party",
+            "text": "The new card ships on Thursday.",
+            "at": "2026-12-03T22:22:03.733+00:00"
+          },
+          {
+            "speaker": "other_party",
+            "text": "The reference number of the order is 8231",
+            "at": "2026-12-03T22:22:12.016+00:00"
+          },
+          {
+            "speaker": "user",
+            "text": "Thank you, Dana.",
+            "at": "2026-12-03T22:22:13.753+00:00"
+          },
+          {
+            "speaker": "user",
+            "text": "That is all I need.",
+            "at": "2026-12-03T22:22:15.318+00:00"
+          },
+          {
+            "speaker": "user",
+            "text": "Good",
+            "at": "2026-12-03T22:22:15.802+00:00"
+          }
+        ]
+      }
+    ],
+    "result": {
+      "task_completed": true,
+      "outcome_summary": "Maria Lopez requested a replacement for her damaged Riverside Bank card. Dana at card services verified Maria\u2019s identity and confirmed that the new card ships Thursday; the order reference is 8231.",
+      "follow_up_needed": ""
+    },
+    "transcript": "[2026-12-03T22:20:36.547+00:00] user: Riverside Bank card services. This is Dana speaking.\nHow can I help you?\n[2026-12-03T22:20:43.458+00:00] assistant: Hello, this is Dana Dial, an AI assistant calling for Maria Lopez because her card was damaged and she needs a replacement. Can you that?\n[2026-12-03T22:20:52.827+00:00] user: I am sorry. I cannot order a card with an assistant.\nI must speak with Maria Lopez herself.\nto check her identity. Can you get her on the line?\nI will hold.\n[2026-12-03T22:21:32.160+00:00] direct talk, other person: Hello, Maria.\n[2026-12-03T22:21:34.353+00:00] direct talk, other person: This is Dana at card services.\n[2026-12-03T22:21:37.660+00:00] direct talk, other person: Please tell me the last four digits of the damaged card.\n[2026-12-03T22:21:38.193+00:00] direct talk, your user: Hello, Dana.\n[2026-12-03T22:21:39.715+00:00] direct talk, your user: This is Maria Lopez.\n[2026-12-03T22:21:47.930+00:00] direct talk, your user: The last four digits are 1260.\n[2026-12-03T22:22:00.417+00:00] direct talk, other person: Thank you.\n[2026-12-03T22:22:01.516+00:00] direct talk, other person: That is correct.\n[2026-12-03T22:22:03.733+00:00] direct talk, other person: The new card ships on Thursday.\n[2026-12-03T22:22:12.016+00:00] direct talk, other person: The reference number of the order is 8231\n[2026-12-03T22:22:13.753+00:00] direct talk, your user: Thank you, Dana.\n[2026-12-03T22:22:15.318+00:00] direct talk, your user: That is all I need.\n[2026-12-03T22:22:15.802+00:00] direct talk, your user: Good\n[2026-12-03T22:22:17.143+00:00] assistant: Thank you. Maria\u2019s replacement card ships Thursday, and I heard the order reference as eight, two, three, one. Is that correct?\n[2026-12-03T22:22:36.822+00:00] assistant: Hello, are you still\n[2026-12-03T22:22:37.787+00:00] user: Yes. That is all correct.\nThank you. Goodbye.\n[2026-12-03T22:22:41.585+00:00] assistant: Thank you. Maria\u2019s replacement card ships Thursday, and the confirmed order reference is eight, two, three, one. Goodbye.\n"
+  },
+  "joined_call_user_leg": [
+    {
+      "from": "+16508443262",
+      "status": "completed",
+      "seconds": 64,
+      "created": "2026-12-03T22:21:04+00:00"
+    }
+  ],
+  "seconds": 200,
+  "finished_at": "2026-12-03T22:23:17.403247+00:00"
+}
